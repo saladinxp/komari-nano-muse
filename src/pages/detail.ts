@@ -1,5 +1,7 @@
 import { getJson, hasMetricStore, pingTasks, queryMetrics, rpc2 } from '../api/client'
 import { chart } from '../charts/chart'
+import { niceAxis, pctCeil } from '../charts/scale'
+import { sparkBuckets, sparkPaths, type SparkPt } from '../charts/spark'
 import { lvl } from '../nodes/list'
 import {
   ECHO_PRESETS,
@@ -10,6 +12,7 @@ import {
   setEchoTaskDefs,
 } from '../nodes/echo-presets'
 import { billing } from './billing'
+import { money, priceMoney, remainingValue } from './ledger/model'
 import { openHome, uHome } from './home'
 import { nodeBy } from '../router'
 import { S } from '../state'
@@ -22,7 +25,6 @@ import {
   fB,
   fClock,
   fDate,
-  fK,
   fMs,
   fS,
   fUp,
@@ -45,6 +47,61 @@ const HOURS: [number, string][] = [
   [168, '7D'],
   [720, '30D'],
 ]
+/* 2.1.2-beta.15 · mini curves in the four readout cells: the load history the charts below last
+   fetched for this node, so the cells show where the figure has been and not only where it is.
+   The markup is kept as strings because the cells are rewritten on every live frame. */
+type LoadHistory = Record<'cpu' | 'ram' | 'disk' | 'netIn' | 'netOut' | 'tcp' | 'udp', SparkPt[]>
+type SparkKey = 'cpu' | 'ram' | 'disk' | 'net'
+const SPARK_W = 240,
+  SPARK_H = 60
+let spark: { uuid: string; svg: Record<SparkKey, string> } | null = null
+const windowText = (hours: number) => '最近 ' + (hours < 48 ? hours + ' 小时' : hours / 24 + ' 天')
+function sparkSvg(lines: { pts: SparkPt[]; cls: string; area?: boolean }[], max: number, tip: string) {
+  const body = lines
+    .map(l => {
+      const p = sparkPaths(sparkBuckets(l.pts), max, SPARK_W, SPARK_H)
+      return p.line
+        ? (l.area ? `<path class="a ${l.cls}" d="${p.area}"/>` : '') +
+            `<path class="l ${l.cls}" d="${p.line}"/>`
+        : ''
+    })
+    .join('')
+  return body
+    ? `<svg viewBox="0 0 ${SPARK_W} ${SPARK_H}" preserveAspectRatio="none" aria-hidden="true"><title>${esc(tip)}</title>${body}</svg>`
+    : ''
+}
+function setSpark(uuid: string, hours: number, d: LoadHistory) {
+  const peak = (a: SparkPt[]) => a.reduce((m, p) => (p[1] != null && p[1] > m ? p[1] : m), 0),
+    tip = windowText(hours)
+  spark = {
+    uuid,
+    svg: {
+      // the same tops as the charts below: CPU follows the data, memory and disk are 0–100 %
+      cpu: sparkSvg([{ pts: d.cpu, cls: 'cpu', area: true }], pctCeil(d.cpu), tip),
+      ram: sparkSvg([{ pts: d.ram, cls: 'ram', area: true }], 100, tip),
+      disk: sparkSvg([{ pts: d.disk, cls: 'disk', area: true }], 100, tip),
+      net: sparkSvg(
+        [
+          { pts: d.netIn, cls: 'dn' },
+          { pts: d.netOut, cls: 'up' },
+        ],
+        niceAxis(Math.max(peak(d.netIn), peak(d.netOut)), { bytes: true }).max,
+        tip + ' · ↑ 上行 ↓ 下行',
+      ),
+    },
+  }
+  if (uuid !== S.det.uuid) return
+  for (const k of ['cpu', 'ram', 'disk', 'net'] as const) {
+    const el = document.querySelector(`#detGauges .dg-${k} .dg-spark`)
+    if (el) el.innerHTML = spark.svg[k]
+  }
+}
+const sparkOf = (uuid: string, k: SparkKey) => (spark && spark.uuid === uuid ? spark.svg[k] : '')
+/** The window the load charts would use: the chosen one if the load history reaches that far. */
+function loadHours(): number {
+  const hs = HOURS.filter(h => h[0] <= Math.max(S.recordHours, 1))
+  return hs.some(h => h[0] === S.det.hours) ? S.det.hours : hs[Math.min(1, hs.length - 1)][0]
+}
 function openDetail() {
   const n = nodeBy(S.det.uuid)
   if (!n) {
@@ -73,9 +130,18 @@ function openDetail() {
         t => `<span class="det-tag${t.color ? ' tag-c' : ''}" style="${tagStyle(t)}">${esc(t.text)}</span>`,
       )
       .join('')
+  $('detPoster').dataset.poster = n.uuid
   openHome(n.uuid)
   uDetail()
   rDetCharts()
+  // the latency tab loads no load history: fetch it once for the mini curves
+  if (S.det.tab !== 'load' && !(spark && spark.uuid === n.uuid)) {
+    const uuid = n.uuid,
+      hours = loadHours()
+    void fetchLoad(uuid, hours).then(d => {
+      if (uuid === S.det.uuid) setSpark(uuid, hours, d)
+    })
+  }
 }
 function uDetail() {
   const n = nodeBy(S.det.uuid)
@@ -84,16 +150,20 @@ function uDetail() {
   const on = S.online.has(n.uuid),
     m = metrics(n)
   $('detTraffic').innerHTML = detailTraffic(n)
-  const C = 2 * Math.PI * 40
-  const gz = (k, label, v, sub) =>
-    `<div class="card"><div class="gz"><svg viewBox="0 0 88 88"><circle class="tr" cx="44" cy="44" r="40"/><circle class="fg ${on ? lvl(v, k) : ''}" cx="44" cy="44" r="40" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - (on ? Math.min(100, v) : 0) / 100)).toFixed(1)}"/></svg><b>${on ? (v < 10 ? v.toFixed(1) : Math.round(v)) + '<small>%</small>' : '--'}</b></div><div style="min-width:0"><div class="k">${label}</div><div class="s">${sub}</div></div></div>`
+  /* 2.1.2-beta.12: label, a large figure and a bar, like the home readouts, instead of thin rings;
+     on wide screens the four cells share the scene's height. 2.1.2-beta.15: a mini curve between
+     the label and the figure, where the tall cells used to be blank. */
+  const pctTxt = v => (v < 10 ? v.toFixed(1) : Math.round(v)) + '<small>%</small>'
+  const cell = (k: 'cpu' | 'ram' | 'disk', label: string, v: number, sub: string) =>
+    `<div class="card dg-cell dg-${k}"><div class="dg-h"><span class="k">${label}</span><span class="s">${sub}</span></div><span class="dg-spark">${sparkOf(n.uuid, k)}</span><b class="dg-v">${on ? pctTxt(v) : '--'}</b><div class="thin"><i class="${on ? lvl(v, k) : ''}" style="width:${on ? Math.max(0, Math.min(100, v)) : 0}%"></i></div></div>`
   $('detGauges').innerHTML =
-    gz('cpu', '处理器', m.cpu, `${n.cpu_cores || '-'} CORES<br>LOAD ${m.load1.toFixed(2)}`) +
-    gz('ram', '内存', m.ram, `${fB(m.memU)}<br>/ ${fB(m.memT)}`) +
-    gz('disk', '磁盘', m.disk, `${fB(m.diskU)}<br>/ ${fB(m.diskT)}`) +
-    `<div class="card" style="display:block"><div class="k">网络</div><div class="netv" style="margin-top:10px"><em style="color:var(--blue)">↑</em>${on ? fS(m.up) : '--'}</div><div class="netv"><em style="color:var(--cyan)">↓</em>${on ? fS(m.down) : '--'}</div><div class="s">${on ? `TCP ${m.tcp} · UDP ${m.udp}` : 'OFFLINE · 离线'}</div></div>`
+    cell('cpu', '处理器', m.cpu, `${n.cpu_cores || '-'} 核 · 负载 ${m.load1.toFixed(2)}`) +
+    cell('ram', '内存', m.ram, `${fB(m.memU)} / ${fB(m.memT)}`) +
+    cell('disk', '磁盘', m.disk, `${fB(m.diskU)} / ${fB(m.diskT)}`) +
+    `<div class="card dg-cell dg-net"><div class="dg-h"><span class="k">网络</span><span class="s">${on ? `TCP ${m.tcp} · UDP ${m.udp}` : 'OFFLINE · 离线'}</span></div><span class="dg-spark">${sparkOf(n.uuid, 'net')}</span><div class="dg-v net"><span><em class="up">↑</em>${on ? fS(m.up) : '--'}</span><span><em class="dn">↓</em>${on ? fS(m.down) : '--'}</span></div></div>`
   const dl = daysLeft(n.expired_at),
-    bill = billing(n)
+    bill = billing(n),
+    rv = remainingValue(n, new Date())
   const rows = [
     [
       '状态',
@@ -110,8 +180,19 @@ function uDetail() {
     ...(dl != null
       ? [['到期', `${fDate(validDate(n.expired_at))} · ${dl < 0 ? '已过期' : dl + ' 天'}`]]
       : []),
+    ...(rv
+      ? [
+          [
+            '剩余价值',
+            `<span title="${esc(`${priceMoney(rv.currency, rv.price)} × ${rv.days} ÷ ${rv.cycleDays} 天`)}">${esc(money(rv.currency, rv.amount))}</span>`,
+          ],
+        ]
+      : []),
     ['上报', m.at ? fClock(new Date(m.at)) : '--'],
   ]
+  /* 2.1.2-beta.15: two even rows on desktop (7 to 10 cells: 4 or 5 across, an odd last cell
+     spans two) instead of however many fit, which read 7 + 3 on a wide screen */
+  $('detSpec').style.setProperty('--spec-cols', String(Math.ceil(rows.length / 2)))
   $('detSpec').innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')
 }
 function rDetHours() {
@@ -124,8 +205,8 @@ function rDetHours() {
   document
     .querySelectorAll<HTMLElement>('#detTabs button')
     .forEach(b => b.classList.toggle('on', b.dataset.t === S.det.tab))
-  $('detChartT').textContent = S.det.tab === 'ping' ? 'Latency' : 'History'
-  $('detChartE').textContent = S.det.tab === 'ping' ? '延迟曲线' : '负载曲线'
+  $('detChartT').textContent = S.det.tab === 'ping' ? '延迟曲线' : '负载曲线'
+  $('detChartE').textContent = S.det.tab === 'ping' ? 'LATENCY' : 'HISTORY'
 }
 type PingStat = {
   id: number
@@ -150,7 +231,7 @@ function pingLines(
   if (group === 'preset') {
     const bound = presetBindings()
     if (!ECHO_PRESETS.some(p => bound[p.key]))
-      return { lines: [], empty: '尚未启用默认四线 · 由管理员在总览「回声」里启用' }
+      return { lines: [], empty: '尚未启用默认四线 · 由管理员在「链路」页的「设置默认四线」里启用' }
     return {
       lines: presetRows(
         tasks.filter(t => t.pts.length),
@@ -169,7 +250,7 @@ function pingLines(
     return {
       lines: [],
       empty: hasCustomTasks(tasks)
-        ? '未选择自定义目标 · 可在总览「回声」的「选择目标」里调整'
+        ? '未选择自定义目标 · 可在「链路」页的「选择目标」里调整'
         : '还没有自定义目标 · 管理员可在 Komari 后台新建拨测任务',
     }
   return {
@@ -182,7 +263,8 @@ function pingLines(
     })),
   }
 }
-const pctF = v => v.toFixed(v < 10 ? 1 : 0) + '%'
+// on the axis a whole number reads 「5%」, not 「5.0%」
+const pctF = (v: number, axis = false) => (axis && Number.isInteger(v) ? v : v.toFixed(v < 10 ? 1 : 0)) + '%'
 function cc(id: string, title: string, en: string, wide = false) {
   return `<div class="cc card${wide ? ' wide' : ''}"><div class="cc-h"><h3>${title}</h3><span class="en">${en}</span><span class="now" id="${id}N"></span></div><div class="lg" id="${id}L"></div><div class="cv" id="${id}"><div class="loading">LOADING · 载入中</div></div></div>`
 }
@@ -202,26 +284,37 @@ async function rDetCharts() {
       cc('chNet', '网络', 'THROUGHPUT', true)
     const d = await fetchLoad(uuid, hours)
     if (tok !== S._detTok) return
+    setSpark(uuid, hours, d)
     const last = a => {
       for (let i = a.length - 1; i >= 0; i--) if (a[i][1] != null) return a[i][1]
       return null
     }
-    chart($('chCpu'), { series: [{ name: 'CPU', color: 'blue', pts: d.cpu }], max: 100, fmt: pctF })
+    /* CPU often idles near 1 %: a fixed 0–100 % axis leaves a flat line on the floor, so the axis
+       follows the data (10 / 20 / 40 / 60 / 100 %, charts/scale.ts) */
+    chart($('chCpu'), {
+      series: [{ name: 'CPU', color: 'blue', pts: d.cpu }],
+      max: pctCeil(d.cpu),
+      fmt: pctF,
+    })
     chart($('chRam'), { series: [{ name: 'RAM', color: 'cyan', pts: d.ram }], max: 100, fmt: pctF })
-    chart($('chDisk'), { series: [{ name: 'DISK', color: 'amber', pts: d.disk }], max: 100, fmt: pctF })
+    /* one palette across the site (2.1.2-beta.12): CPU blue-violet, memory cyan, disk slate as on
+       the cards; ↑ upload blue-violet and ↓ download cyan as on the home page and 流量 */
+    chart($('chDisk'), { series: [{ name: 'DISK', color: 'disk', pts: d.disk }], max: 100, fmt: pctF })
     chart($('chConn'), {
       series: [
         { name: 'TCP', color: 'blue', pts: d.tcp },
-        { name: 'UDP', color: 'coral', pts: d.udp, fill: false },
+        { name: 'UDP', color: 'cyan', pts: d.udp, fill: false },
       ],
+      unit: 'count',
       fmt: v => String(Math.round(v)),
     })
     chart($('chNet'), {
       series: [
-        { name: '↓ IN', color: 'blue', pts: d.netIn },
-        { name: '↑ OUT', color: 'coral', pts: d.netOut },
+        { name: '↑ 上行', color: 'blue', pts: d.netOut },
+        { name: '↓ 下行', color: 'cyan', pts: d.netIn },
       ],
-      fmt: (v, ax) => (ax ? fK(v) : fS(v)),
+      unit: 'bytes',
+      fmt: fS,
     })
     const set = (id, v) => {
       $(id + 'N').textContent = v
@@ -230,9 +323,9 @@ async function rDetCharts() {
     set('chRam', last(d.ram) != null ? pctF(last(d.ram)) : '')
     set('chDisk', last(d.disk) != null ? pctF(last(d.disk)) : '')
     $('chConnL').innerHTML =
-      '<span><i style="background:var(--blue)"></i>TCP</span><span><i style="background:var(--coral)"></i>UDP</span>'
+      '<span><i style="background:var(--blue)"></i>TCP</span><span><i style="background:var(--cyan)"></i>UDP</span>'
     $('chNetL').innerHTML =
-      '<span><i style="background:var(--blue)"></i>下行 IN</span><span><i style="background:var(--coral)"></i>上行 OUT</span>'
+      '<span><i style="background:var(--blue)"></i>↑ 上行 OUT</span><span><i style="background:var(--cyan)"></i>↓ 下行 IN</span>'
   } else {
     box.innerHTML =
       pingBox('chPingP', '默认四线', 'LATENCY · MS · DEFAULT') +

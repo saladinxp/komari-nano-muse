@@ -271,9 +271,9 @@ function keyAndCaption(m: MapModel) {
   $('mapCaption').textContent = m.arcs
     ? `${area} · 每个节点一条弧线连到${m.site.name}三网目标，颜色是最近 1 小时回声`
     : !m.enabled
-      ? `${area} · 未启用回声默认四线，只显示节点位置（管理员可在总览「回声」里启用）`
+      ? `${area} · 未启用默认四线，只显示节点位置（管理员可在「链路」页的「设置默认四线」里启用）`
       : m.waiting
-        ? `${area} · 默认三网待管理员在回声里更新目标，只显示节点位置`
+        ? `${area} · 默认三网待管理员在「链路」页更新目标，只显示节点位置`
         : !m.site
           ? `${area} · 三网目标是自定义地址、位置未登记，只显示节点位置`
           : `${area} · 节点还没有分配到默认三网任务，只显示节点位置`
@@ -312,7 +312,11 @@ function nodeTip(uuid: string): string {
 }
 
 /* ── region cards ── */
-function regionCards(m: MapModel): string {
+/* 2.1.2-beta.15: one row per region in a list beside the map (a card each before: twelve cards
+   under the map, most of them holding a single node). A region with one node names it on the
+   same line where the name fits whole (fitRegions); the column heading says what the figures
+   on the right are. */
+function regionRows(m: MapModel): string {
   const by = new Map<string, MapNode[]>()
   for (const x of m.nodes) by.set(x.code, [...(by.get(x.code) || []), x])
   return [...by.entries()]
@@ -322,17 +326,27 @@ function regionCards(m: MapModel): string {
         med = median(on.flatMap(x => x.latencies)),
         q = m.arcs ? worstLink(on.map(x => x.link).filter(v => v !== 'none')) : 'none',
         down = on.reduce((a, x) => a + (metrics(x.n).hasNetwork ? metrics(x.n).down : 0), 0)
-      const name = regionName(code)
-      return `<article class="card sm-region"><div class="sm-region-head"><span class="ledger-code">${esc(code)}</span><b>${esc(name)}</b><em>${on.length} / ${list.length} 在线</em></div><ul>${list
+      const rate = `<span class="sm-down num">↓ ${on.length && S.lastSync ? esc(fS(down)) : '—'}</span>`
+      const link = m.enabled
+        ? `<span class="sm-q q-${q}" title="${esc(QUALITY_TEXT[q])}"></span><b class="num" title="到三网目标的中位延迟">${med == null ? '—' : esc(fMs(med))}</b>`
+        : ''
+      return `<article class="sm-region"${list.length === 1 ? ' data-one' : ''}><div class="sm-region-head"><span class="ledger-code">${esc(code)}</span><b>${esc(regionName(code))}</b><em>${on.length} / ${list.length} 在线</em></div><ul>${list
         .map(
           x =>
             `<li><a href="/detail/${encodeURIComponent(x.n.uuid)}" data-nav><span class="dot${x.on ? '' : ' off'}"></span>${esc(x.n.name)}</a></li>`,
         )
-        .join(
-          '',
-        )}</ul><div class="sm-region-foot"><span class="sm-q q-${q}" title="${esc(QUALITY_TEXT[q])}"></span><span>三网中位 <b class="num">${m.enabled ? (med == null ? '—' : esc(fMs(med))) : '未启用'}</b></span><span class="sm-down num">↓ ${on.length && S.lastSync ? esc(fS(down)) : '—'}</span></div></article>`
+        .join('')}</ul><div class="sm-region-foot">${link}${rate}</div></article>`
     })
     .join('')
+}
+
+/** A single-node region shares one line with its node unless that would cut the node's name. */
+function fitRegions() {
+  for (const row of $('mapList').querySelectorAll<HTMLElement>('.sm-region[data-one]')) {
+    row.classList.add('one')
+    const a = row.querySelector<HTMLElement>('li a')
+    if (a && a.scrollWidth > a.clientWidth + 1) row.classList.remove('one')
+  }
 }
 
 function rMap() {
@@ -341,7 +355,10 @@ function rMap() {
   $('mapTiles').innerHTML = tiles(model)
   keyAndCaption(model)
   drawMap($('mapC').clientWidth || 960)
-  $('mapList').innerHTML = model.nodes.length ? regionCards(model) : '<p class="sm-empty">暂无节点</p>'
+  $('mapList').innerHTML = model.nodes.length ? regionRows(model) : '<p class="sm-empty">暂无节点</p>'
+  $('mapListKey').textContent = model.enabled ? '三网中位 · 实时下行' : '实时下行'
+  $('mapListN').textContent = String(new Set(model.nodes.map(x => x.code)).size || '')
+  fitRegions()
   const placed = model.nodes.filter(x => x.base).length
   $('mpSub').textContent =
     `节点分布 · ${new Set(model.nodes.map(x => x.code)).size} 个地区 · ${placed} 个已定位`
@@ -499,6 +516,13 @@ function bindMap() {
     const w = Math.round(entries[0].contentRect.width)
     if (S.page === 'worldmap' && model && w > 0 && w !== Math.round(drawnWidth)) drawMap(w)
   }).observe($('mapC'))
+  let listWidth = 0
+  new ResizeObserver(entries => {
+    const w = Math.round(entries[0].contentRect.width)
+    if (w === listWidth) return
+    listWidth = w
+    if (S.page === 'worldmap') fitRegions()
+  }).observe($('mapList'))
 }
 
 export { bindMap, rMap }

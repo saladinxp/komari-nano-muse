@@ -38,7 +38,10 @@ export function bindBrandMotion(): void {
   canvas.width = 64
   canvas.height = 36
   canvas.setAttribute('aria-hidden', 'true')
-  surface.prepend(canvas)
+  // 2.1.2-beta.13: the head has no shared slab any more, so the colour field lives in the
+  // portrait card (`.orbit` isolates it); visibility still follows the whole head
+  const host = surface.querySelector<HTMLElement>('.orbit') || surface
+  host.prepend(canvas)
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const media = matchMedia('(min-width: 681px) and (prefers-reduced-motion: no-preference)')

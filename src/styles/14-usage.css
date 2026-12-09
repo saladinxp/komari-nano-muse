@@ -83,39 +83,6 @@
 .traffic-panel > .node-usage {
   max-width: 680px;
 }
-.traffic-fleet-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-}
-.traffic-node {
-  padding: 22px;
-  min-width: 0;
-}
-.traffic-node-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  align-items: baseline;
-}
-.traffic-node-head a {
-  font-size: 16px;
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
-.traffic-node-head span {
-  font: 10px var(--fc);
-  color: var(--ink3);
-  white-space: nowrap;
-}
-.traffic-node-pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  margin-top: 15px;
-  font: 11px var(--fm);
-  color: var(--ink2);
-}
 .traffic-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -143,11 +110,6 @@
 .traffic-history .cv {
   height: 260px;
 }
-@media (max-width: 1100px) {
-  .traffic-fleet-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 680px) {
   .traffic-panel {
     padding: 20px;
@@ -158,9 +120,6 @@
   }
   .traffic-values b {
     font-size: 21px;
-  }
-  .traffic-fleet-grid {
-    grid-template-columns: 1fr;
   }
   .usage-line b {
     font-size: 11px;
@@ -304,7 +263,7 @@
   background: var(--blue);
 }
 .day-bar.w {
-  background: var(--amber);
+  background: var(--amber-fill);
 }
 .day-bar.h {
   background: var(--coral);
@@ -351,5 +310,186 @@
     display: block;
     margin: 2px 0 0;
     text-align: right;
+  }
+}
+
+/* ── 2.1.2-beta.13 · node table (was one card per node) ──
+   Wide: 节点 · 配额用量 · ↑/↓ 累计 · ↑/↓ 24h · ↑/↓ 实时, a hairline between the three pairs.
+   ≤ 900 px: 节点 · 配额 · 24 小时 · 实时, each ↑ over ↓ in one cell; the cumulative pair is in
+   the tiles above and on the detail page. */
+.trt th.r,
+.trt td.r {
+  text-align: right;
+}
+.trt i.u,
+.trt i.d {
+  font-style: normal;
+}
+.trt i.u {
+  color: var(--blue);
+}
+.trt i.d {
+  color: var(--cyan);
+}
+.trt th.gl,
+.trt td.gl {
+  border-left: 1px solid var(--line2);
+}
+.trt td.nm a {
+  color: inherit;
+}
+.trt td.nm a:hover {
+  color: var(--blue);
+}
+.trt tr.off td.nm,
+.trt tr.off td.trt-live {
+  color: var(--ink4);
+}
+.trt td.trt-q {
+  width: 30%;
+}
+.trt-q > .thin {
+  display: inline-block;
+  width: clamp(64px, 8vw, 160px);
+  margin: 0 10px 0 0;
+  vertical-align: middle;
+}
+.trt-qv small {
+  color: var(--ink3);
+}
+.trt-none {
+  color: var(--ink4);
+}
+.trt .trt-narrow {
+  display: none;
+}
+@media (max-width: 1240px) {
+  .trt th,
+  .trt td {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .trt .trt-wide {
+    display: none;
+  }
+  .trt .trt-narrow {
+    display: table-cell;
+  }
+  .trt td.trt-q {
+    width: auto;
+  }
+  .trt-pair {
+    line-height: 1.55;
+  }
+}
+@media (max-width: 680px) {
+  /* fixed columns: 配额 / 24 小时 / 实时 take what their numbers need and the name gets the
+     rest, so a name wraps between words (2.1.2-beta.13 let the name column shrink until
+     「Amsterdam 12」 broke as 「Amsterda / m 12」); a single word is split only when it alone is
+     wider than the column */
+  .trt {
+    table-layout: fixed;
+  }
+  .trt th,
+  .trt td {
+    padding: 10px 6px;
+  }
+  .trt th:nth-child(2) {
+    width: 50px;
+  }
+  .trt th:nth-child(9) {
+    width: 80px;
+  }
+  .trt th:nth-child(10) {
+    width: 98px;
+  }
+  .trt th:first-child {
+    padding-left: 12px;
+  }
+  .trt th:last-child,
+  .trt td:last-child {
+    padding-right: 12px;
+  }
+  .trt td.nm {
+    position: relative;
+    padding-left: 24px;
+    padding-right: 2px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .trt td.nm .dot {
+    position: absolute;
+    top: 50%;
+    left: 11px;
+    margin: -3px 0 0;
+  }
+  .trt td.trt-q {
+    white-space: normal;
+  }
+  .trt-q > .thin {
+    display: block;
+    width: 38px;
+    margin: 0 0 4px;
+  }
+  .trt-pair {
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .trt th,
+  .trt td {
+    padding: 9px 4px;
+  }
+  .trt th:nth-child(2) {
+    width: 44px;
+  }
+  .trt th:nth-child(9) {
+    width: 70px;
+  }
+  .trt th:nth-child(10) {
+    width: 90px;
+  }
+  .trt td.nm {
+    padding-left: 21px;
+    font-size: 12px;
+  }
+  .trt td.nm .dot {
+    left: 9px;
+  }
+  .trt th:first-child {
+    padding-left: 9px;
+  }
+  .trt th:last-child,
+  .trt td:last-child {
+    padding-right: 9px;
+  }
+  .trt-q > .thin {
+    width: 34px;
+  }
+  .trt-pair {
+    font-size: 9.5px;
+  }
+}
+/* 320-wide phones: the quota cell keeps only its percentage, so the name still has room for a
+   whole word */
+@media (max-width: 340px) {
+  .trt th:nth-child(2) {
+    width: 36px;
+  }
+  .trt th:nth-child(9) {
+    width: 64px;
+  }
+  .trt th:nth-child(10) {
+    width: 84px;
+  }
+  .trt-q > .thin {
+    display: none;
+  }
+  .trt-pair {
+    letter-spacing: -0.03em;
   }
 }

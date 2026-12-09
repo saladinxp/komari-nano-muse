@@ -1,5 +1,6 @@
 /* Static Echo history: one hour, one global latency scale and four SVG paths.
    Samples from the metric store have already had timeout bias removed by queryMetrics. */
+import { fClock, fMs } from '../utils/format'
 export interface EchoSample {
   t: number
   lat: number | null
@@ -154,4 +155,25 @@ export function renderEchoTrend(task: EchoTrendTask, width: number, now = Date.n
     }
   }
   return `<svg viewBox="0 0 ${n(width)} 24" preserveAspectRatio="none" role="img" aria-label="最近1小时：高度表示延迟，颜色表示稳定性" data-echo-cells="${count}" data-echo-scale="10-400-log"><title>最近1小时 · ${count}格 · 同一10–400ms对数刻度 · 青色稳定，琥珀色波动或部分丢包，红短标整格丢包，灰框无数据；末格未到采样时留空</title><path class="echo-bars-stable" d="${paths.stable}" stroke-width="${n(stroke)}"/><path class="echo-bars-unstable" d="${paths.unstable}" stroke-width="${n(stroke)}"/><path class="echo-bars-lost" d="${paths.lost}" stroke-width="${n(stroke)}"/><path class="echo-bars-missing" d="${paths.missing}"/></svg>`
+}
+
+export interface EchoRowTask extends EchoTrendTask {
+  last?: EchoSample | null
+  avg?: number | null
+}
+/** What one target row reads, shared by 回声 and the 探针 card (2.1.2-beta.3): the latest
+    sample, coral on a timeout or ≥ 5 % loss in the hour, amber when stale or any loss. */
+export function echoState(t: EchoRowTask, now = Date.now()) {
+  const p = t.last,
+    stale = !!p && now - p.t > Math.max(300000, ((t.interval || 60) + (t.bucketSeconds || 0)) * 1000),
+    timeout = !!p && (p.timeout || p.loss === 1),
+    bad = timeout || (t.loss != null && t.loss >= 5),
+    warn = stale || (t.loss != null && t.loss > 0)
+  return {
+    value: !p ? '—' : timeout ? '超时' : p.lat == null ? '—' : fMs(p.lat),
+    loss: t.loss == null ? '—' : (t.loss === 100 ? '100' : t.loss.toFixed(1)) + '%',
+    tone: bad ? 'bad' : warn ? 'warn' : '',
+    age: !p ? '暂无样本' : stale ? '旧样本 · ' + fClock(new Date(p.t)) : '采样 ' + fClock(new Date(p.t)),
+    hint: echoTimeoutHint(t),
+  }
 }

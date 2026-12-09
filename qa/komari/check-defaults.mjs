@@ -214,7 +214,7 @@ try {
   assert.equal(await guest.locator('.echo-card').first().locator('.echo-target').count(), 4)
   await guest.click('[data-echo-group="custom"]')
   await guest.click('[data-p="traffic"]')
-  await guest.waitForSelector('.traffic-node')
+  await guest.waitForSelector('#trafficNodes tbody tr')
   assert.match(await guest.textContent('#trafficTiles'), /累计上传/)
   assert.equal(await guest.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth)), 0)
   assert.equal(writes.length, 0)

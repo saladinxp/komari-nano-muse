@@ -1,0 +1,152 @@
+/* ── 2.1.2-beta.6 · compact pages ──
+   One-line page heads, two-column stat tiles on phones, a phone-sized 链路 table and the
+   detail page's new order. */
+
+/* page head: Chinese title, the English as a small kicker, the subtitle on the same line;
+   the decorative ring goes (≈ 110 px back on every page) */
+.ph.ph-line {
+  display: block;
+  padding: 18px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.ph-line > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  min-width: 0;
+}
+.ph.ph-line h1 {
+  margin: 0;
+  font: 400 26px/1.2 var(--fc);
+  letter-spacing: 0.08em;
+}
+.ph-line .kicker {
+  font-size: 10px;
+}
+.ph.ph-line .sub {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.ph.ph-line .meta {
+  margin: 0 0 0 auto;
+}
+.ph-line .ph-art {
+  display: none;
+}
+@media (max-width: 520px) {
+  .ph.ph-line {
+    padding: 12px 0 10px;
+  }
+  .ph.ph-line h1 {
+    font-size: 22px;
+  }
+  .ph.ph-line .meta {
+    margin: 2px 0 0;
+    width: 100%;
+  }
+}
+
+/* stat tiles: two per row on phones (流量 was one per row) */
+@media (max-width: 520px) {
+  #trafficTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #trafficTiles .tile {
+    padding: 14px;
+  }
+  #trafficTiles .tile b {
+    font-size: 22px;
+  }
+  #trafficTiles .tile span {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* 链路 page: the target-group tools moved here from 回声 */
+.stab-echo #echoTools {
+  margin-top: 0;
+}
+.stab-echo .echo-trend-key {
+  display: none;
+}
+
+/* 链路 on phones: 节点 · 均值 · 丢包 · strip, no sideways scrolling; min / max and region are in
+   the row tooltip */
+@media (max-width: 680px) {
+  #pg-stability .mx {
+    table-layout: fixed;
+  }
+  #pg-stability .mx .mm,
+  #pg-stability .mx .rg {
+    display: none;
+  }
+  #pg-stability .mx th,
+  #pg-stability .mx td {
+    padding: 9px 6px;
+  }
+  #pg-stability .mx th:first-child,
+  #pg-stability .mx td:first-child {
+    width: 34%;
+    padding-left: 10px;
+  }
+  #pg-stability .mx th:nth-child(2),
+  #pg-stability .mx th:nth-child(4) {
+    width: 17%;
+  }
+  #pg-stability .mx td.nm {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+  }
+  #pg-stability .mx td.nm .dot {
+    margin-right: 6px;
+  }
+  #pg-stability .mx td.strip-c {
+    width: auto;
+    min-width: 0;
+    padding-right: 10px;
+  }
+  #pg-stability .mx th:last-child {
+    letter-spacing: 0;
+  }
+  #pg-stability .hs {
+    gap: 1px;
+  }
+  #pg-stability .hs i {
+    min-width: 1px;
+    border-radius: 0;
+  }
+}
+
+/* 节点详情 (scene on): head → status strip → 「家」 and readouts → curves → 流量与配额. With the
+   scene off, 18-probe.css orders it readouts → strip → curves → traffic. */
+#pg-detail .ph-art {
+  display: none;
+}
+#pg-detail > #detTraffic {
+  margin-top: 24px;
+}
+@media (max-width: 520px) {
+  /* the status strip: two per row, label over value (was one per row, 447 px) */
+  #detSpec {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #detSpec div {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 8px 12px;
+  }
+  #detSpec span {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+  #detSpec b {
+    text-align: left;
+    max-width: 100%;
+  }
+}

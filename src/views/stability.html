@@ -1,9 +1,9 @@
 <section class="page" id="pg-stability">
-  <div class="ph">
+  <div class="ph ph-line">
     <div>
+      <h1 class="cjk">链路稳定性</h1>
       <span class="kicker"><i></i>PROBE MATRIX</span>
-      <h1>Link Stability</h1>
-      <div class="sub">链路稳定性 · 延迟与丢包</div>
+      <div class="sub">延迟与丢包</div>
       <div class="meta" id="stMeta"></div>
     </div>
     <svg class="ph-art" viewBox="0 0 200 200" aria-hidden="true"></svg>
@@ -22,10 +22,19 @@
     <div class="tbl-wrap" id="stBody"></div>
     <div class="legend">
       <span><i style="background: linear-gradient(var(--cyan), var(--blue))"></i>稳定</span
-      ><span><i style="background: var(--amber)"></i>抖动 / 轻微丢包</span
+      ><span><i style="background: var(--amber-fill)"></i>抖动 / 轻微丢包</span
       ><span><i style="background: var(--coral)"></i>丢包 ≥ 5%</span
       ><span><i style="background: var(--line)"></i>无数据</span
       ><span style="color: var(--ink4)">柱高 = 相对延迟</span>
     </div>
+  </div>
+  <div class="sec stab-echo">
+    <div class="sec-h">
+      <div class="sec-t">
+        <h2 class="zh">拨测目标</h2>
+        <span class="en">总览探针卡片、节点「家」和星图显示哪一组</span>
+      </div>
+    </div>
+    <div id="stabEchoSlot"></div>
   </div>
 </section>

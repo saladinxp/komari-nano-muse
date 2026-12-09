@@ -1,4 +1,4 @@
-import { ASSETS, S, VERSION, visible } from '../state'
+import { ASSETS, S, VERSION, dutyOn, homeSceneOn, viewOf, viewSwitchOn, visible } from '../state'
 import { setMode, setMotion } from '../ui/preferences'
 import { $, esc, isCJK, store } from '../utils/format'
 import { brandAvatar, brandEmblem, needsSystemTitle } from '../ui/brand'
@@ -28,10 +28,10 @@ function applySettings() {
   h.classList.toggle('cjk', cjk)
   h.classList.toggle('system-title', needsSystemTitle(title))
   h.innerHTML = title === 'NanoMuse' ? 'Nano<em>Muse</em>' : esc(title)
-  h.style.fontSize = title.length > 16 ? 'clamp(28px,2.8vw,62px)' : ''
+  /* the name card is narrow: past ten Latin letters or six CJK characters the name steps down a
+     size and may wrap */
+  h.classList.toggle('long', title.length > (cjk ? 6 : 10))
   $('heroSub').textContent = (ts.hero_subtitle || '').trim() || '静默观测，信号常在。'
-  $('heroQuote').textContent =
-    (ts.hero_quote || '').trim() || '在寂静里守望每一束信号，于万千链路中听见回响。'
   $('notice').hidden = !ts.announce_text
   $('notice').textContent = ts.announce_text || ''
   $('fVer').textContent = versionTag(ts.version_tag)
@@ -42,6 +42,18 @@ function applySettings() {
   $('orbit').classList.toggle('no-char', ts.show_char === 'off')
   document.documentElement.dataset.effects = ts.visual_effects === 'off' ? 'off' : 'on'
   setMotion(store.get('motion', ts.background_motion || 'on'), false)
+  /* 2.1.2-beta.1: the admin picks the default node view; a visitor's own choice still wins.
+     2.1.2-beta.6: unless the admin turns the view switch on, every visitor sees 探针 (the
+     visitor's stored choice is kept for when it comes back on). */
+  const view = viewOf(ts.default_view)
+  if (!viewSwitchOn()) S.view = 'probe'
+  else if (view && !viewOf(store.get('view', null))) S.view = view
+  document.documentElement.dataset.viewSwitch = viewSwitchOn() ? 'on' : 'off'
+  /* 2.1.2-beta.6: 值班室 off hides every link to it (CSS on a[href="/duty"]); the router
+     sends /duty back to 总览 */
+  document.documentElement.dataset.duty = dutyOn() ? 'on' : 'off'
+  /* 2.1.2-beta.1: 「家」 off → compact detail page, no scene art, no canvas loop. */
+  document.documentElement.dataset.homeScene = homeSceneOn() ? 'on' : 'off'
   uChar(true)
 }
 /* character: awake art when every visible node is online */

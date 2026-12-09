@@ -20,6 +20,10 @@
   --cyan: #1a919d;
   --violet: #8a7af0;
   --amber: #a56d19;
+  /* bars, rings and borders: a cleaner, brighter amber than the text tone above (2.1.2-beta.12) */
+  --amber-fill: #e0a03a;
+  /* disk bars and the disk chart */
+  --disk: #91a4bc;
   --coral: #c25269;
   --blue-s: rgba(71, 105, 139, 0.07);
   --coral-s: rgba(194, 82, 105, 0.08);
@@ -48,6 +52,8 @@
   --cyan: #68c7cd;
   --violet: #a497ff;
   --amber: #e7b66e;
+  --amber-fill: #e7b66e;
+  --disk: #8fa3c2;
   --coral: #ef91a1;
   --blue-s: rgba(113, 148, 255, 0.12);
   --coral-s: rgba(255, 111, 135, 0.12);

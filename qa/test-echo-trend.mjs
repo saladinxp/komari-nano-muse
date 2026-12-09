@@ -3,10 +3,16 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 import ts from 'typescript'
 const code = ts.transpileModule(
-  fs.readFileSync('src/nodes/echo-trend.ts', 'utf8').replace(/^export /gm, ''),
+  fs
+    .readFileSync('src/nodes/echo-trend.ts', 'utf8')
+    .replace(/^import .*$/gm, '')
+    .replace(/^export /gm, ''),
   { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } },
 ).outputText
-const c = vm.createContext({})
+const c = vm.createContext({
+  fMs: v => (v == null ? '--' : v >= 100 ? Math.round(v) + ' ms' : v.toFixed(1) + ' ms'),
+  fClock: d => d.toISOString().slice(11, 16),
+})
 vm.runInContext(code, c)
 const now = Date.UTC(2026, 10, 1, 12),
   start = now - 3_600_000
@@ -79,6 +85,27 @@ assert.equal(
   '',
   'do not diagnose from only two observations',
 )
+// echoState: the one row rule 回声 and the 探针 card share (2.1.2-beta.3)
+const last = (lat, extra = {}) => ({ t: now - 30_000, lat, loss: 0, ...extra })
+const st = (t, at = now) => c.echoState({ points: [], interval: 60, ...t }, at)
+assert.deepEqual(
+  [
+    st({ last: last(41), loss: 0 }).value,
+    st({ last: last(41), loss: 0 }).tone,
+    st({ last: last(41), loss: 0 }).loss,
+  ],
+  ['41.0 ms', '', '0.0%'],
+  'latest sample, cyan, loss to one decimal',
+)
+assert.equal(st({ last: last(164), loss: 5 }).value, '164 ms')
+assert.equal(st({ last: last(164), loss: 5 }).tone, 'bad', '≥ 5 % loss in the hour is coral')
+assert.equal(st({ last: last(80), loss: 1.7 }).tone, 'warn', 'any loss is amber')
+assert.equal(st({ last: last(80), loss: 0 }, now + 600_000).tone, 'warn', 'a stale sample is amber')
+assert.match(st({ last: last(80), loss: 0 }, now + 600_000).age, /^旧样本/)
+assert.equal(st({ last: last(null, { timeout: true, loss: 1 }), loss: 2 }).value, '超时')
+assert.equal(st({ last: last(null, { timeout: true, loss: 1 }), loss: 2 }).tone, 'bad')
+assert.equal(st({ last: last(30), loss: 100 }).loss, '100%')
+assert.deepEqual([st({}).value, st({}).loss, st({}).age], ['—', '—', '暂无样本'])
 console.log(
-  'Echo trend: global log scale, far stable lines, relative spikes, partial/total loss, grey gaps, first-cell failure, raw grouping, thin cell density and honest timeout hints passed.',
+  'Echo trend: global log scale, far stable lines, relative spikes, partial/total loss, grey gaps, first-cell failure, raw grouping, thin cell density, honest timeout hints and the shared row state passed.',
 )

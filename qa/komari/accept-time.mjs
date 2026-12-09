@@ -60,7 +60,7 @@ try {
   watch(h, 'home')
   await h.goto(base + '/')
   await h.waitForTimeout(6000)
-  console.log('signal log:', (await text(h, '#signalList')).slice(0, 500))
+  console.log('watch strip:', (await text(h, '#watchList')).slice(0, 500))
   await h.close()
 } finally {
   await browser.close()

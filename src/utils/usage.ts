@@ -57,5 +57,10 @@ export function detailTraffic(n: KomariNode): string {
   const u = usageOf(n)
   const v = (label: string, value: number | null) =>
     `<div><span>${label}</span><b>${value == null ? '—' : fB(value)}</b></div>`
-  return `<div class="traffic-heading"><h2>流量与配额</h2><span>${u.stale && u.known ? '上次上报的累计计数' : '节点累计计数'} · ${esc(u.basis)}</span></div><div class="traffic-values">${v('累计上传', u.up)}${v('累计下载', u.down)}${v('累计双向', u.total)}${v('配置配额', u.limit)}${v(u.over ? '已超出配额' : '距配置配额剩余', u.over || u.remaining)}</div>${usageBlock(n)}<p class="usage-note">未设配额表示后台未填写额度。此处按累计计数展示，不自动推算服务商月度重置或账单。</p>`
+  const head = `<div class="traffic-heading"><h2>流量与配额</h2><span>${u.stale && u.known ? '上次上报的累计计数' : '节点累计计数'} · ${esc(u.basis)}</span></div>`
+  /* 2.1.2-beta.12: with no quota, the two 「—」 cells and the 累计流量 line (the same figure as
+     累计双向) said nothing; show the three counts and one line instead */
+  if (!u.limit)
+    return `${head}<div class="traffic-values no-quota">${v('累计上传', u.up)}${v('累计下载', u.down)}${v('累计双向', u.total)}</div><p class="usage-note">未设配额：后台没有填写额度，这里只显示节点的累计计数，不推算服务商的月度重置或账单。</p>`
+  return `${head}<div class="traffic-values">${v('累计上传', u.up)}${v('累计下载', u.down)}${v('累计双向', u.total)}${v('配置配额', u.limit)}${v(u.over ? '已超出配额' : '距配置配额剩余', u.over || u.remaining)}</div>${usageBlock(n)}<p class="usage-note">此处按累计计数展示，不自动推算服务商月度重置或账单。</p>`
 }

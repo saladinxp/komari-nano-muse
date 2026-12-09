@@ -500,7 +500,7 @@
   stroke: var(--cyan);
 }
 .echo-bars-unstable {
-  stroke: var(--amber);
+  stroke: var(--amber-fill);
 }
 .echo-bars-lost {
   stroke: var(--coral);
@@ -532,7 +532,7 @@
   background: var(--cyan);
 }
 .echo-trend-key .key-unstable {
-  background: var(--amber);
+  background: var(--amber-fill);
 }
 .echo-trend-key .key-lost {
   height: 2px;
@@ -757,4 +757,72 @@
 .nodes-medium .resource-cap {
   overflow-wrap: normal;
   word-break: normal;
+}
+
+/* ── 节点阵列 heading, one tidy line (2.1.2-beta.14) ──
+   Title on the left, filters flush right on the same line. Up to 1500 px the filters used to
+   drop to a line of their own and hug the left, and the view caption took a third line, so
+   three half-empty lines sat above the cards. */
+@media (min-width: 1101px) {
+  #pg-dashboard .sec-h {
+    flex-wrap: nowrap;
+  }
+  #pg-dashboard .sec-t {
+    flex: none;
+  }
+  /* takes the rest of the line; many groups wrap inside it, still flush right */
+  #pg-dashboard .sec-ctl {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}
+/* the four-view switch needs the wider window to share the title's line */
+@media (min-width: 1101px) and (max-width: 1500px) {
+  [data-view-switch='on'] #pg-dashboard .sec-h {
+    flex-wrap: wrap;
+  }
+  [data-view-switch='on'] #pg-dashboard .sec-ctl {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
+/* on a line of their own the filters fill it: the search box takes the slack */
+@media (max-width: 1100px) {
+  #pg-dashboard .sec-ctl .search {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1500px) {
+  [data-view-switch='on'] #pg-dashboard .sec-ctl .search {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+}
+/* with the view switch off there is one view, and a line that only names it says nothing */
+[data-view-switch='off'] #pg-dashboard .view-caption {
+  display: none;
+}
+/* phones: the search box on a line of its own, the two selects sharing the next one, so no
+   control is left alone with a blank beside it */
+@media (max-width: 680px) {
+  #pg-dashboard .sec-ctl .search {
+    flex: 1 1 100%;
+  }
+  #pg-dashboard .sec-ctl .status-select {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+  #pg-dashboard .sec-ctl .view-switch {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  #pg-dashboard .sec-ctl .view-switch button {
+    flex: 1 1 0;
+  }
 }

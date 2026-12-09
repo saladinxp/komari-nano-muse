@@ -2,9 +2,9 @@ import { hasMetricStore, queryMetrics } from '../api/client'
 import { chart } from '../charts/chart'
 import { S, thr, visible } from '../state'
 import { DAY_KEYS, DAY_QUERY, dayAverage, dayLabel, dayTraffic, type DayTotals } from '../utils/day-usage'
-import { $, esc, fB, fK, fS, store } from '../utils/format'
+import { $, esc, fB, fS, store } from '../utils/format'
 import { metrics } from '../utils/metrics'
-import { usageBlock, usageOf, updateUsageBlocks } from '../utils/usage'
+import { usageOf } from '../utils/usage'
 import type { KomariNode, MetricSeries } from '../types/komari'
 
 let group = store.get('traffic-group', 'ALL'),
@@ -108,40 +108,91 @@ export function rTraffic() {
     host.innerHTML = '<div class="empty">' + (S._loaded ? '没有匹配的节点' : '等待节点数据') + '</div>'
     return
   }
-  host.querySelector('.empty')?.remove()
+  /* 2.1.2-beta.13: one table row per node instead of a card (16 cards were ~1400 px tall).
+     Rows are kept and their cells rewritten in place, so a focused name link keeps its focus
+     across live updates. Wide screens: quota, then ↑ / ↓ for cumulative, 24 h and live;
+     ≤ 900 px: quota, 24 h and live, each ↑ over ↓ in one cell. */
+  let body = host.querySelector<HTMLElement>('tbody')
+  if (!body) {
+    host.innerHTML = TABLE
+    body = host.querySelector('tbody')
+  }
   const wanted = new Set(list.map(n => n.uuid))
-  host.querySelectorAll<HTMLElement>('[data-traffic-node]').forEach(el => {
+  body.querySelectorAll<HTMLElement>('[data-traffic-node]').forEach(el => {
     if (!wanted.has(el.dataset.trafficNode)) el.remove()
   })
+  const fill = (el: Element, html: string) => {
+    if (el.innerHTML !== html) el.innerHTML = html
+  }
   list.forEach((n, index) => {
-    let el = [...host.querySelectorAll<HTMLElement>('[data-traffic-node]')].find(
+    let row = [...body.querySelectorAll<HTMLElement>('[data-traffic-node]')].find(
       e => e.dataset.trafficNode === n.uuid,
     )
-    if (!el) {
-      el = document.createElement('article')
-      el.className = 'card traffic-node'
-      el.dataset.trafficNode = n.uuid
-      el.innerHTML = `<div class="traffic-node-head"><a href="/detail/${encodeURIComponent(n.uuid)}" data-nav></a><span data-traffic-k="status"></span></div>${usageBlock(n)}<div class="traffic-node-pair"><span data-traffic-k="tu"></span><span data-traffic-k="td"></span></div><div class="traffic-node-pair day-pair"><span data-traffic-k="du"></span><span data-traffic-k="dd"></span></div><div class="traffic-node-pair"><span data-traffic-k="up"></span><span data-traffic-k="down"></span></div>`
+    if (!row) {
+      const href = '/detail/' + encodeURIComponent(n.uuid)
+      row = document.createElement('tr')
+      row.dataset.trafficNode = n.uuid
+      row.dataset.href = href
+      row.innerHTML = `<td class="nm"><span class="dot"></span><a href="${href}" data-nav></a></td><td class="trt-q" data-traffic-q></td>${CELLS}`
     }
     const u = usageOf(n),
       m = metrics(n),
-      online = S.online.has(n.uuid)
-    el.querySelector('a').textContent = n.name
-    const text = {
-      status: online ? '在线' : '离线',
-      tu: '↑ 累计 ' + (u.up == null ? '—' : fB(u.up)),
-      td: '↓ 累计 ' + (u.down == null ? '—' : fB(u.down)),
-      du: '↑ 24h ' + (d24 ? fB(d24.get(n.uuid)?.up ?? 0) : '—'),
-      dd: '↓ 24h ' + (d24 ? fB(d24.get(n.uuid)?.down ?? 0) : '—'),
-      up: '↑ ' + (online ? fS(m.up) : '—'),
-      down: '↓ ' + (online ? fS(m.down) : '—'),
+      online = S.online.has(n.uuid),
+      d = d24?.get(n.uuid)
+    const bytes = (v: number | null) => (v == null ? '—' : fB(v))
+    const live = (v: number) => (online ? fS(v) : '—')
+    const last24 = (v: number | undefined) => (d24 ? fB(v ?? 0) : '—')
+    row.classList.toggle('off', !online)
+    row.querySelector('.dot').className = 'dot' + (online ? '' : ' off')
+    const a = row.querySelector('a')
+    if (a.textContent !== n.name) a.textContent = n.name
+    a.title = n.name + (online ? '' : ' · 离线，保留上次读数')
+    const q = row.querySelector<HTMLElement>('[data-traffic-q]')
+    fill(q, quotaCell(n))
+    q.title = quotaTitle(n)
+    const text: Record<string, string> = {
+      tu: bytes(u.up),
+      td: bytes(u.down),
+      du: last24(d?.up),
+      dd: last24(d?.down),
+      up: live(m.up),
+      down: live(m.down),
     }
-    el.querySelectorAll<HTMLElement>('[data-traffic-k]').forEach(
-      e => (e.textContent = text[e.dataset.trafficK]),
-    )
-    if (host.children[index] !== el) host.insertBefore(el, host.children[index] || null)
+    row.querySelectorAll<HTMLElement>('[data-traffic-k]').forEach(e => {
+      if (e.textContent !== text[e.dataset.trafficK]) e.textContent = text[e.dataset.trafficK]
+    })
+    fill(row.querySelector('[data-traffic-pair="day"]'), pair(text.du, text.dd))
+    fill(row.querySelector('[data-traffic-pair="live"]'), pair(text.up, text.down))
+    if (body.children[index] !== row) body.insertBefore(row, body.children[index] || null)
   })
-  updateUsageBlocks()
+}
+
+const UP = '<i class="u">↑</i>',
+  DN = '<i class="d">↓</i>'
+const TABLE = `<table class="mx trt"><thead><tr><th>节点</th><th>配额<span class="trt-wide">用量</span></th><th class="r gl trt-wide">${UP} 累计上传</th><th class="r trt-wide">${DN} 累计下载</th><th class="r gl trt-wide">${UP} 24h 上传</th><th class="r trt-wide">${DN} 24h 下载</th><th class="r gl trt-wide">${UP} 实时上行</th><th class="r trt-wide">${DN} 实时下行</th><th class="r trt-narrow">24 小时</th><th class="r trt-narrow">实时</th></tr></thead><tbody></tbody></table>`
+const CELLS =
+  '<td class="r gl trt-wide" data-traffic-k="tu"></td><td class="r trt-wide" data-traffic-k="td"></td>' +
+  '<td class="r gl trt-wide" data-traffic-k="du"></td><td class="r trt-wide" data-traffic-k="dd"></td>' +
+  '<td class="r gl trt-wide trt-live" data-traffic-k="up"></td><td class="r trt-wide trt-live" data-traffic-k="down"></td>' +
+  '<td class="r trt-narrow trt-pair" data-traffic-pair="day"></td><td class="r trt-narrow trt-pair trt-live" data-traffic-pair="live"></td>'
+const pair = (up: string, down: string) => `${UP} ${esc(up)}<br>${DN} ${esc(down)}`
+
+/** The quota cell: a bar with used / limit and the percentage, or a plain word without a quota. */
+function quotaCell(n: KomariNode): string {
+  const u = usageOf(n)
+  if (!u.known) return '<span class="trt-none">等待上报</span>'
+  if (!u.limit) return '<span class="trt-none">未设<span class="trt-wide">配额</span></span>'
+  const p = u.percent
+  const lvl = p != null && p >= 90 ? 'h' : p != null && p >= 75 ? 'w' : ''
+  return `<span class="thin"><i class="${lvl}" style="width:${Math.max(0, Math.min(100, p || 0))}%"></i></span><span class="trt-qv"><span class="trt-wide">${u.used == null ? '—' : fB(u.used)} <small>/ ${fB(u.limit, 0)}</small> · </span>${p == null ? '—' : Math.round(p) + '%'}</span>`
+}
+function quotaTitle(n: KomariNode): string {
+  const u = usageOf(n)
+  if (!u.known) return '节点还没有上报流量计数'
+  const tail = (u.stale ? ' · 上次上报' : '') + ' · 按节点累计计数对照配额，不等同于服务商账单'
+  if (!u.limit) return `累计 ${fB(u.total)}（↑ ${fB(u.up)} · ↓ ${fB(u.down)}）· 后台未设配额${tail}`
+  if (u.used == null) return `配额 ${fB(u.limit, 0)} · 缺少可用的计量口径${tail}`
+  return `已用 ${fB(u.used)} / ${fB(u.limit, 0)} · ${u.over ? '超出 ' + fB(u.over) : '剩余 ' + fB(u.remaining)} · ${u.basis}${tail}`
 }
 
 export async function loadTrafficHistory(force = false) {
@@ -178,7 +229,8 @@ export async function loadTrafficHistory(force = false) {
         { name: '↑ 上传', color: 'blue', pts: up.map(p => [p.t, p.value]) },
         { name: '↓ 下载', color: 'cyan', pts: down.map(p => [p.t, p.value]) },
       ],
-      fmt: (v, ax) => (ax ? fK(v) : fS(v)),
+      unit: 'bytes',
+      fmt: fS,
     })
   }
   const saved = cache.get(requested)

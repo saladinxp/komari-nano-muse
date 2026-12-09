@@ -117,6 +117,49 @@ function add(m: Money, currency: string, v: number) {
   m[currency] = (m[currency] || 0) + v
 }
 
+/* 剩余价值 (1.3.x 「线路剩余价值」, back in 2.1.2-beta.2): what is left of the time already
+   paid for, valued pro rata — price × remaining days ÷ cycle days, the rule VPS resale
+   calculators use. Same calendar days as the rest of the ledger; the node's own currency,
+   never converted. `at` can be a trade date other than today. */
+export interface Remaining {
+  amount: number
+  currency: string
+  /** Calendar days from `at` to expired_at, > 0. */
+  days: number
+  /** billing_cycle as entered (30, 365 …). */
+  cycleDays: number
+  price: number
+  expiry: Date
+  cycle: Cycle
+}
+/** Expiry further out than this reads as a 「长期」 placeholder date, not paid time. */
+export const LONG_TERM_DAYS = 3660
+export function remainingValue(n: LedgerNode, at: Date): Remaining | null {
+  if (priceKind(n) !== 'paid') return null
+  const cycle = cycleOf(n.billing_cycle),
+    expiry = validDate(n.expired_at)
+  if (!cycle || cycle.oneTime || !expiry) return null
+  const days = calendarDays(expiry, at)
+  if (days <= 0 || days > LONG_TERM_DAYS) return null
+  return {
+    amount: (n.price * days) / cycle.days,
+    currency: currencyOf(n),
+    days,
+    cycleDays: cycle.days,
+    price: n.price,
+    expiry,
+    cycle,
+  }
+}
+
+/** The value as cards show it: cents below 1000, whole units above. */
+export function remainingMoney(r: Remaining): string {
+  return money(r.currency, r.amount, r.amount >= 1000 ? 0 : 2)
+}
+export function remainingFormula(r: Remaining): string {
+  return `剩余价值 = ${priceMoney(r.currency, r.price)} × 剩余 ${r.days} 天 ÷ 周期 ${r.cycleDays} 天`
+}
+
 export type RowState = 'expired' | 'soon' | 'ok' | 'none'
 export interface LedgerRow {
   node: LedgerNode
@@ -134,6 +177,7 @@ export interface LedgerRow {
   code: string
   /** true / false from Komari's auto_renewal; null when the server does not send it. */
   auto: boolean | null
+  remaining: Remaining | null
 }
 
 export function ledgerRow(n: LedgerNode, now: Date): LedgerRow {
@@ -164,6 +208,7 @@ export function ledgerRow(n: LedgerNode, now: Date): LedgerRow {
     used,
     code: regionCode(n.region),
     auto: typeof n.auto_renewal === 'boolean' ? n.auto_renewal : null,
+    remaining: remainingValue(n, now),
   }
 }
 
@@ -238,6 +283,9 @@ export interface LedgerSummary {
   soon: { nodes: number; totals: Money; unbilled: number }
   /** Every currency seen, largest monthly first; the first one is the default view. */
   currencies: string[]
+  /** 剩余价值 per currency, and how many nodes carry one. */
+  remaining: Money
+  remainingNodes: number
 }
 
 export function summarize(rows: LedgerRow[], renewals: Renewal[], now: Date): LedgerSummary {
@@ -262,6 +310,8 @@ export function summarize(rows: LedgerRow[], renewals: Renewal[], now: Date): Le
   const soonTotals: Money = {}
   due.forEach(r => add(soonTotals, r.currency, r.amount))
   const dueIds = new Set(due.map(r => r.uuid))
+  const remaining: Money = {}
+  for (const r of rows) if (r.remaining) add(remaining, r.remaining.currency, r.remaining.amount)
   const seen: Money = { ...monthly }
   for (const r of renewals) if (!(r.currency in seen)) seen[r.currency] = 0
   for (const r of rows) if (r.kind === 'paid' && !(r.currency in seen)) seen[r.currency] = 0
@@ -281,6 +331,8 @@ export function summarize(rows: LedgerRow[], renewals: Renewal[], now: Date): Le
       unbilled: rows.filter(r => r.state === 'soon' && !dueIds.has(r.node.uuid)).length,
     },
     currencies: currencyOrder(seen),
+    remaining,
+    remainingNodes: rows.filter(r => r.remaining).length,
   }
 }
 

@@ -28,10 +28,22 @@ try {
     original.set(key, globalThis[key])
     globalThis[key] = value
   }
+  let placed = null
   const doc = {
     hidden: false,
     documentElement: root,
-    querySelector: () => ({ prepend() {} }),
+    // 2.1.2-beta.13: the colour field goes into the portrait card, not onto the whole head
+    querySelector: sel => ({
+      prepend() {
+        throw new Error('canvas belongs in .orbit, not ' + sel)
+      },
+      querySelector: inner => ({
+        prepend: el => {
+          assert.equal(inner, '.orbit')
+          placed = el
+        },
+      }),
+    }),
     createElement: () => canvas,
     addEventListener: (_, fn) => (visibility = fn),
   }
@@ -65,6 +77,7 @@ try {
   mock('clearTimeout', () => (timer = undefined))
   try {
     bindBrandMotion()
+    assert.equal(placed, canvas, 'canvas placed in the portrait card')
     assert.deepEqual([canvas.width, canvas.height], [64, 36])
     assert.equal(timer, undefined, 'no work before the surface is visible')
     intersection([{ isIntersecting: true }])

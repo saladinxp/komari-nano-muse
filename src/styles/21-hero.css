@@ -1,0 +1,401 @@
+/* ── home head ──
+   2.1.2-beta.7 made it data-first, beta.10 added a node ranking and a watch list, beta.13 turned
+   every piece into a card. 2.1.2-beta.14 cuts it down to what is read before the node cards: the
+   four readouts in a row, 待关注 as one line under them (who, and why), and the portrait as a
+   name card beside both (site name on the left, the character on the right). The ranking went
+   (the node list's own sort does the job), the signal log lives in 值班室 only, and the sync line
+   moved into the header's connection chip. Phones: name card, readouts two by two, 待关注 on two
+   lines at most. */
+
+:root {
+  --head-gap: 14px;
+}
+.observatory .hero-stat,
+.observatory .watch-strip,
+.observatory .orbit {
+  border: 1px solid transparent;
+  background:
+    var(--surface-gradient) padding-box,
+    var(--card-edge) border-box;
+}
+/* the halo legend has been off the page since 2.1.2-beta.7 (hero/halo.ts still fills it) */
+.hero-copy .telemetry {
+  display: none;
+}
+
+/* ── readouts ── */
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--head-gap);
+  min-width: 0;
+}
+.hero-stats .hero-stat {
+  min-width: 0;
+  padding: clamp(20px, 1.6vw, 36px) clamp(18px, 1.6vw, 36px) clamp(18px, 1.4vw, 32px);
+}
+.hero-stats .hero-stat > span {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: clamp(9px, 0.55vw, 12px) var(--fm);
+  letter-spacing: 0.07em;
+  color: var(--ink3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.hero-stats .hero-stat > span .zh {
+  font: clamp(12px, 0.75vw, 17px) var(--fc);
+  letter-spacing: 0.06em;
+  color: var(--ink2);
+}
+.hero-stats b {
+  display: block;
+  margin-top: clamp(8px, 0.6vw, 14px);
+  font-size: clamp(32px, 2.5vw, 60px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hero-stats b small {
+  font-size: 0.42em;
+  color: var(--ink3);
+  margin-left: 5px;
+  letter-spacing: 0;
+}
+.hero-stats b.net {
+  margin-top: clamp(8px, 0.5vw, 12px);
+  font-size: clamp(15px, 0.95vw, 23px);
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+}
+.hero-stats b.net span {
+  display: inline-block;
+  width: 1em;
+  font-size: 0.85em;
+}
+
+/* readout extras: a square per node, a small line under the number, 需关注 in its tone */
+.hero-dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  max-height: calc(2 * clamp(5px, 0.4vw, 9px) + 3px);
+  margin-top: clamp(8px, 0.6vw, 14px);
+  overflow: hidden;
+}
+.hero-dots i {
+  width: clamp(5px, 0.4vw, 9px);
+  height: clamp(5px, 0.4vw, 9px);
+  background: var(--cyan);
+  opacity: 0.8;
+}
+.hero-dots i.off {
+  background: var(--coral);
+  opacity: 1;
+}
+.hero-dots em {
+  margin-left: 4px;
+  font: normal clamp(9px, 0.5vw, 12px) var(--fm);
+  color: var(--ink3);
+}
+.hero-stat-sub {
+  display: block;
+  margin-top: clamp(6px, 0.5vw, 12px);
+  font: normal clamp(10px, 0.6vw, 14px) var(--fc);
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+  color: var(--ink3);
+}
+.hero-stat-sub span {
+  white-space: nowrap;
+}
+.hero-stats .hero-stat.warn > b {
+  color: var(--amber);
+}
+.hero-stats .hero-stat.alert > b {
+  color: var(--coral);
+}
+
+/* ── 待关注: one line of names, each with its reason; rows that do not fit are left out whole
+   (hero/watch-strip.ts) and 「查看全部」 filters the node list to all of them ── */
+.watch-strip {
+  --ws-line: 1.9em;
+  --ws-lines: 1;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.2vw, 26px);
+  min-width: 0;
+  min-height: clamp(48px, 3vw, 64px);
+  padding: 0 clamp(18px, 1.6vw, 36px);
+  font-size: clamp(12px, 0.68vw, 15px);
+}
+.watch-strip h2 {
+  flex: none;
+  font: clamp(12px, 0.75vw, 17px) var(--fc);
+  letter-spacing: 0.06em;
+  color: var(--ink2);
+}
+.ws-list {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  column-gap: clamp(16px, 1.3vw, 30px);
+  min-width: 0;
+  max-height: calc(var(--ws-lines) * var(--ws-line));
+  overflow: hidden;
+  line-height: var(--ws-line);
+}
+.ws-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.ws-row[hidden] {
+  display: none;
+}
+.ws-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.ws-row:hover .ws-name {
+  color: var(--blue);
+}
+.ws-tag {
+  flex: none;
+  padding: 0 5px;
+  border: 1px solid currentColor;
+  font: 0.86em / 1.45 var(--fm);
+  color: var(--coral);
+}
+.ws-row.expiry .ws-tag {
+  color: var(--amber);
+}
+.ws-empty {
+  color: var(--ink3);
+}
+.ws-all {
+  flex: none;
+  font: clamp(10px, 0.6vw, 14px) var(--fc);
+  color: var(--blue);
+  white-space: nowrap;
+}
+.ws-all:hover {
+  color: var(--cyan);
+}
+
+/* ── name card: the site name never runs under the art, which keeps to the right ── */
+.observatory .orbit {
+  overflow: hidden;
+}
+.observatory .portrait {
+  left: 42%;
+}
+.observatory .portrait img,
+.observatory .portrait video {
+  object-position: 100% 14%;
+}
+.observatory .orbit .phase {
+  top: 12px;
+  right: auto;
+  bottom: auto;
+  left: 12px;
+}
+.observatory .hero-copy {
+  z-index: 4;
+  align-self: end;
+  display: block;
+  min-width: 0;
+  /* the pointer reaches the card behind, except on the text itself */
+  pointer-events: none;
+}
+.observatory .hero-copy > * {
+  pointer-events: auto;
+}
+.observatory .hero-title-lockup {
+  margin-top: 6px;
+  margin-left: -3px;
+}
+.observatory .hero .hero-copy h1 {
+  padding-bottom: 2px;
+}
+/* a long site name steps down a size and may take a second line */
+.observatory .hero .hero-copy h1.long {
+  line-height: 1.2;
+}
+/* the announcement, one slim line a head-gap under the head */
+#pg-dashboard > .notice {
+  margin-top: var(--head-gap);
+  padding: 11px 18px;
+}
+
+/* ── the grid (tablets and up) ── */
+@media (min-width: 681px) {
+  .observatory .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(300px, 0.84fr);
+    grid-template-rows: auto auto;
+    gap: var(--head-gap);
+    align-items: stretch;
+    /* as tall as the readouts and the strip, not the old full-height hero */
+    min-height: 0;
+  }
+  .observatory .hero-stats {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  .observatory .watch-strip {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+  .observatory .orbit {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    min-height: 0;
+  }
+  .observatory .orbit .halo {
+    top: 50%;
+    left: 76%;
+    height: 120%;
+  }
+  .observatory .hero-copy {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    /* ends where the art is still faded in */
+    max-width: 52%;
+    padding: 0 0 clamp(16px, 1.2vw, 26px) clamp(18px, 1.5vw, 30px);
+  }
+  .observatory .hero-signature {
+    font-size: clamp(9px, 0.55vw, 12px);
+  }
+  .observatory .hero-crest {
+    width: clamp(28px, 2vw, 44px);
+    height: clamp(28px, 2vw, 44px);
+  }
+  .observatory .hero .hero-copy h1 {
+    font-size: clamp(20px, 1.5vw, 40px);
+  }
+  .observatory .hero .hero-copy h1.cjk {
+    font-size: clamp(19px, 1.4vw, 36px);
+  }
+  .observatory .hero .hero-copy h1.long {
+    font-size: clamp(14px, 1vw, 26px);
+  }
+  .observatory .hero-copy .hero-sub {
+    margin-top: 6px;
+    font-size: clamp(12px, 0.75vw, 17px);
+  }
+}
+
+/* narrow tablets: readouts two by two, so the name card is two readouts tall */
+@media (min-width: 681px) and (max-width: 900px) {
+  .observatory .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* a narrow strip (phones, narrow tablets): the label and 「查看全部」 on a line of their own, the
+   names on up to two lines under them */
+@media (max-width: 900px) {
+  .watch-strip {
+    --ws-lines: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 6px 12px;
+    padding: 12px 16px;
+  }
+  .ws-list {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+/* 1024-ish: four readout cards in two thirds of the width; a little less side padding keeps
+   one row of 16 node squares */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .observatory .hero-stats .hero-stat {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .observatory .hero-dots {
+    gap: 2px;
+  }
+}
+@media (min-width: 901px) and (max-width: 1000px) {
+  .observatory .hero-dots i {
+    width: 4px;
+    height: 4px;
+  }
+}
+
+/* ── phones: the name card, the readout cards two by two, then 待关注 on two lines at most ── */
+@media (max-width: 680px) {
+  .observatory .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .observatory .orbit,
+  .observatory .orbit.no-char {
+    display: block;
+    grid-area: 1 / 1;
+    height: 148px;
+  }
+  .observatory .portrait {
+    left: 40%;
+  }
+  .observatory .orbit .halo {
+    top: 50%;
+    left: 74%;
+    height: 130%;
+  }
+  .observatory .orbit .phase {
+    top: 10px;
+    left: 10px;
+  }
+  .observatory .hero-copy {
+    grid-area: 1 / 1;
+    max-width: 56%;
+    padding: 0 0 14px 16px;
+  }
+  .observatory .hero-crest {
+    width: 28px;
+    height: 28px;
+  }
+  .observatory .hero .hero-copy h1,
+  .observatory .hero .hero-copy h1.cjk {
+    font-size: 24px;
+  }
+  .observatory .hero .hero-copy h1.long {
+    font-size: 16px;
+  }
+  .observatory .hero-copy .hero-sub {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  .observatory .hero-stats {
+    grid-row: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .hero-stats .hero-stat {
+    padding: 14px 16px;
+  }
+  .hero-stats b {
+    font-size: 28px;
+  }
+  .hero-stats b.net {
+    font-size: 14px;
+  }
+  .observatory .watch-strip {
+    grid-row: 3;
+  }
+}

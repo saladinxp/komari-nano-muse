@@ -148,7 +148,6 @@
   } catch {}
   let themeSettings = {
     hero_subtitle: '静默观测，信号常在。',
-    hero_quote: '在寂静里聆听，让每一次连接都有回响。',
     brand_sub: 'PRIVATE NODE OBSERVATORY',
     version_tag: 'v2.1.0-design.7',
     default_mode: 'light',
@@ -158,6 +157,21 @@
           echo_preset_targets: JSON.stringify(Object.fromEntries(PRESET_TASKS.map(t => [t.key, t.target]))),
         }
       : {}),
+    /* 2.1.2-beta.1 checks: ?scene=off (no 「家」), ?view=probe (default view), ?joke=off */
+    ...Object.fromEntries(
+      [
+        ['scene', 'home_scene'],
+        ['view', 'default_view'],
+        ['joke', 'offline_joke'],
+        /* 2.1.2-beta.6: ?views=on (the view switch), ?duty=off */
+        ['views', 'view_switch'],
+        ['duty', 'duty_room'],
+        /* 2.1.2-beta.7: ?char=off (no portrait) */
+        ['char', 'show_char'],
+      ]
+        .map(([q, k]) => [k, new URLSearchParams(location.search).get(q)])
+        .filter(([, v]) => v),
+    ),
     ...(adminPreview ? savedPreview.settings || {} : {}),
   }
   const persistPreview = () =>

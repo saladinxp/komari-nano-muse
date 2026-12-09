@@ -258,44 +258,6 @@ main {
   letter-spacing: 0.12em;
   color: var(--ink2);
 }
-.hero-quote {
-  margin-top: 12px;
-  max-width: 30em;
-  font-family: var(--fc);
-  font-size: 13px;
-  line-height: 1.9;
-  color: var(--ink3);
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  margin-top: 25px;
-  font-size: 12px;
-  font-family: var(--fc);
-}
-.hero-actions button {
-  padding: 10px 17px;
-  border-radius: 5px;
-  background: var(--ink);
-  color: var(--paper);
-  display: flex;
-  gap: 30px;
-  align-items: center;
-}
-.hero-actions a {
-  color: var(--ink2);
-}
-.hero-actions a span {
-  margin-left: 14px;
-  color: var(--cyan);
-}
-.hero-actions button:hover {
-  background: var(--blue);
-}
-.hero-actions a:hover {
-  color: var(--cyan);
-}
 .telemetry {
   max-width: 365px;
   margin-top: 26px;
@@ -521,24 +483,6 @@ main {
 }
 #nodes {
   scroll-margin-top: 100px;
-}
-.station-status {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 14px 2px 0;
-}
-.attention-btn {
-  font: 11px var(--fc);
-  color: var(--coral);
-  padding: 4px 0;
-}
-.attention-btn span {
-  margin-left: 8px;
-}
-.attention-btn[hidden] {
-  display: none;
 }
 .orbit.no-char::after {
   content: 'N / M';

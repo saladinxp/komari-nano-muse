@@ -41,7 +41,7 @@ try {
   const home = await open(proxied, '/')
   report('live indicator (proxied)', await text(home, '#liveTxt'))
   report('live title', await home.getAttribute('#live', 'title'))
-  report('kicker', await text(home, '#kickerTxt'))
+  report('online readout', await text(home, '#rOn'))
   report('polls in 8 s', home.rpc.filter(m => m === 'common:getNodesLatestStatus').length)
   report('socket attempts', home.ws.length)
   const viaProxy = await snapshot(home)

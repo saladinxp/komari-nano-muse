@@ -1,30 +1,31 @@
 <section class="page" id="pg-worldmap">
-  <div class="ph">
+  <div class="ph ph-line">
     <div>
+      <h1 class="cjk">星图</h1>
       <span class="kicker"><i></i>CONSTELLATION</span>
-      <h1>Star Map</h1>
       <div class="sub" id="mpSub">节点分布</div>
     </div>
     <svg class="ph-art" viewBox="0 0 200 200" aria-hidden="true"></svg>
   </div>
   <div class="tiles ml-tiles" id="mapTiles"></div>
-  <section class="card sm-panel" aria-labelledby="mapTitle">
-    <header class="sm-head">
-      <div>
-        <h2 id="mapTitle">节点星图</h2>
-        <span id="mapCaption">自动缩放到有节点的区域</span>
-      </div>
-      <ul class="sm-key" id="mapKey"></ul>
-    </header>
-    <div class="sm-stage" id="mapC"></div>
-  </section>
-  <div class="sec sm-sec">
-    <div class="sec-h">
-      <div class="sec-t">
-        <h2 class="zh">地区</h2>
-        <span class="en">REGIONS</span>
-      </div>
-    </div>
-    <div class="sm-regions" id="mapList"></div>
+  <!-- 2.1.2-beta.15: map and regions side by side from 1101 px; the list is as tall as the map -->
+  <div class="sm-row">
+    <section class="card sm-panel" aria-labelledby="mapTitle">
+      <header class="sm-head">
+        <div>
+          <h2 id="mapTitle">节点星图</h2>
+          <span id="mapCaption">自动缩放到有节点的区域</span>
+        </div>
+        <ul class="sm-key" id="mapKey"></ul>
+      </header>
+      <div class="sm-stage" id="mapC"></div>
+    </section>
+    <section class="card sm-side" aria-labelledby="mapListTitle">
+      <header class="sm-side-h">
+        <h2 id="mapListTitle">地区<em id="mapListN"></em></h2>
+        <span id="mapListKey"></span>
+      </header>
+      <div class="sm-regions" id="mapList"></div>
+    </section>
   </div>
 </section>

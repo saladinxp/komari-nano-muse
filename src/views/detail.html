@@ -2,13 +2,28 @@
   <div class="ph">
     <div>
       <a class="back" href="/" data-nav>返回总览</a>
-      <h1 id="detName">--</h1>
-      <div class="sub" id="detSub"></div>
-      <div class="meta" id="detMeta"></div>
+      <div class="det-head">
+        <h1 id="detName">--</h1>
+        <div class="sub" id="detSub"></div>
+        <div class="det-line">
+          <div class="meta" id="detMeta"></div>
+          <div class="det-actions">
+            <button
+              class="det-poster"
+              type="button"
+              id="detPoster"
+              data-poster=""
+              title="剩余价值估算，导出 PNG 海报"
+            >
+              估算海报
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
     <svg class="ph-art" viewBox="0 0 200 200" aria-hidden="true"></svg>
   </div>
-  <section class="card traffic-panel" id="detTraffic" aria-label="流量与配额"></section>
+  <div class="spec card" id="detSpec"></div>
   <div class="home-row">
     <div class="home card">
       <div class="home-h" id="homeHead"></div>
@@ -20,12 +35,11 @@
     </div>
     <div class="dg" id="detGauges"></div>
   </div>
-  <div class="spec card" id="detSpec"></div>
   <div class="sec">
     <div class="sec-h">
       <div class="sec-t">
-        <h2 id="detChartT">History</h2>
-        <span class="en" id="detChartE">负载曲线</span>
+        <h2 class="zh" id="detChartT">负载曲线</h2>
+        <span class="en" id="detChartE">HISTORY</span>
       </div>
       <div class="sec-ctl">
         <div class="pills" id="detTabs">
@@ -36,4 +50,5 @@
     </div>
     <div class="charts" id="detCharts"></div>
   </div>
+  <section class="card traffic-panel" id="detTraffic" aria-label="流量与配额"></section>
 </section>

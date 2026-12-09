@@ -156,8 +156,21 @@ function invalidateReview() {
   $('echoPresetReview').innerHTML = ''
   $('echoEnablePresets').hidden = true
 }
+/* 2.1.2-beta.6: the target-group tools (默认四线 / 自定义目标, the picker, the admin's 「设置默认四线」)
+   live on the 链路 page, where they work whether or not the view switch shows 回声; the 回声
+   view borrows the same element back above its cards. One element, so one set of handlers. */
+function placeEchoTools() {
+  const tools = $('echoTools'),
+    slot = $('stabEchoSlot'),
+    nodes = $('nodes')
+  const onStab = S.page === 'stability'
+  if (onStab) {
+    if (tools.parentElement !== slot) slot.append(tools)
+  } else if (S.page === 'dashboard' && tools.nextElementSibling !== nodes) nodes.before(tools)
+  tools.hidden = !(onStab || (S.page === 'dashboard' && S.view === 'list'))
+}
 export function syncEchoPresetControls() {
-  $('echoTools').hidden = S.view !== 'list'
+  placeEchoTools()
   const mode = echoGroup()
   document.querySelectorAll<HTMLElement>('[data-echo-group]').forEach(b => {
     b.classList.toggle('on', b.dataset.echoGroup === mode)

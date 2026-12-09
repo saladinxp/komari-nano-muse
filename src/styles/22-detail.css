@@ -1,0 +1,124 @@
+/* ── 2.1.2-beta.12 · node detail tidy ──
+   Tags and 估算海报 share one line. The four readouts beside the scene are label + figure + bar
+   cells (like the home readouts) instead of thin rings, and on wide screens they share the
+   scene's height so the column no longer stops short of it. */
+
+.ph .det-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+}
+.ph .det-line .meta,
+.ph .det-line .det-actions {
+  margin-top: 0;
+}
+.ph .det-line .det-poster {
+  height: 26px;
+  padding: 0 12px;
+  font-size: 11.5px;
+}
+
+/* ── readout cells ── */
+.dg > .dg-cell {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+}
+/* the figure and its bar sit together at the foot of the cell */
+.dg-cell .dg-v {
+  margin-top: auto;
+}
+.dg-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.dg-h .k {
+  flex: none;
+}
+.dg .dg-h .s {
+  margin-top: 0;
+  min-width: 0;
+  text-align: right;
+}
+.dg-v {
+  display: block;
+  font-size: clamp(30px, 2.4vw, 50px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dg-v small {
+  margin-left: 3px;
+  font-size: 0.45em;
+  letter-spacing: 0;
+  color: var(--ink3);
+}
+.dg-cell .thin {
+  height: 3px;
+  border-radius: 0;
+}
+.dg-cell .thin i {
+  border-radius: 0;
+}
+.dg-ram .thin i {
+  background: var(--cyan);
+}
+.dg-disk .thin i {
+  background: var(--disk);
+}
+.dg-v.net {
+  display: grid;
+  gap: 6px;
+  font-size: clamp(18px, 1.35vw, 27px);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+.dg-v.net em {
+  display: inline-block;
+  width: 1.1em;
+  font-style: normal;
+  font-size: 0.75em;
+}
+.dg-v .up {
+  color: var(--blue);
+}
+.dg-v .dn {
+  color: var(--cyan);
+}
+
+/* beside the scene: one column as tall as the picture */
+@media (min-width: 1101px) {
+  :root:not([data-home-scene='off']) #pg-detail .home-row {
+    align-items: stretch;
+  }
+  :root:not([data-home-scene='off']) #pg-detail .home-row .dg {
+    display: flex;
+    flex-direction: column;
+  }
+  :root:not([data-home-scene='off']) #pg-detail .home-row .dg > .dg-cell {
+    flex: 1 1 0;
+  }
+}
+
+/* no quota: three counts across the panel */
+.traffic-values.no-quota {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 900px;
+}
+@media (max-width: 680px) {
+  .traffic-values.no-quota {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dg-v {
+    font-size: 26px;
+  }
+}

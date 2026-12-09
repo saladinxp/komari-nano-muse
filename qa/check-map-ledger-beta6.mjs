@@ -202,8 +202,12 @@ try {
       assert.equal(
         await p.$eval('#blBody thead', e => getComputedStyle(e).display),
         'none',
-        'cards, not a table',
+        'compact rows, not a table',
       )
+      // 2.1.2-beta.13: two lines and a hairline per node; remaining value etc. on the detail page
+      const heights = await p.$$eval('#blBody tbody tr', r => r.map(x => x.getBoundingClientRect().height))
+      assert.ok(Math.max(...heights) < 80, 'ledger rows stay compact: ' + Math.max(...heights))
+      assert.equal(await p.locator('#blBody td.ledger-rv:visible').count(), 0)
       assert.equal(
         await p.$eval('#blTiles', e => getComputedStyle(e).gridTemplateColumns.split(' ').length),
         2,
@@ -220,8 +224,13 @@ try {
     await p.waitForSelector('#mapC .sm-svg')
     assert.equal(await p.locator('.sm-arc').count(), 0)
     assert.equal(await p.locator('.sm-node').count(), 16)
-    assert.match(await p.textContent('#mapCaption'), /未启用回声默认四线/)
+    assert.match(await p.textContent('#mapCaption'), /未启用默认四线/)
     assert.match(await p.textContent('#mapTiles'), /未启用默认四线/)
+    // 2.1.2-beta.13: said once in the tile and once in the caption, not on every region card
+    assert.equal(((await p.innerText('#pg-worldmap')).match(/未启用/g) || []).length, 2)
+    // 2.1.2-beta.15: the list heading names the figure once, the rows carry only the rate
+    assert.equal(await p.textContent('#mapListKey'), '实时下行')
+    assert.match(await p.textContent('.sm-region .sm-region-foot'), /^↓/)
     assert.equal(await pingBatches(p), 0, 'no Echo request when there is nothing to draw')
     await p.evaluate(() => previewScenario('pingerror'))
     await p.waitForTimeout(400)
@@ -314,9 +323,20 @@ try {
       c.map(x => ({ top: x.getBoundingClientRect().top, left: x.getBoundingClientRect().left })),
     )
     assert.equal(cards.length, 12)
+    // 2.1.2-beta.15: one row per region in a panel beside the map, as tall as the map
     assert.ok(
-      cards.slice(1, 4).every(c => Math.abs(c.top - cards[0].top) < 1) && cards[4].top > cards[0].top + 10,
-      '4 per row at 1600',
+      cards.every((c, i) => !i || (Math.abs(c.left - cards[0].left) < 1 && c.top > cards[i - 1].top)),
+      'regions are one column of rows',
+    )
+    assert.ok(
+      await p.evaluate(() => {
+        const r = s => document.querySelector(s).getBoundingClientRect()
+        return (
+          r('.sm-side').left > r('.sm-panel').right &&
+          Math.abs(r('.sm-side').height - r('.sm-panel').height) < 1
+        )
+      }),
+      'the region list sits beside the map and matches its height',
     )
     assert.equal(
       await p.evaluate(
@@ -363,7 +383,7 @@ try {
         '.sm-region',
         c => new Set(c.map(x => Math.round(x.getBoundingClientRect().left))).size,
       )
-      assert.equal(lefts, 1, 'one column of region cards')
+      assert.equal(lefts, 1, 'one column of region rows')
     }
     await shoot(p, 'map', SIZES)
     await p.close()

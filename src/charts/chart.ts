@@ -1,5 +1,6 @@
 import { rSpark } from '../hero/halo'
 import { css, esc, p2 } from '../utils/format'
+import { niceAxis, rateLabel } from './scale'
 import { monotonePath, smoothPoints, type Pt } from './smooth'
 
 /* ══ chart ══ */
@@ -28,11 +29,9 @@ function chart(host: ChartHost, cfg) {
     cv.height = H * dpr
     const g = cv.getContext('2d')
     g.scale(dpr, dpr)
-    const L = 46,
-      R = 10,
+    const R = 10,
       T = 10,
       B = 22,
-      pw = W - L - R,
       ph = H - T - B
     let t0 = Infinity,
       t1 = -Infinity,
@@ -51,11 +50,24 @@ function chart(host: ChartHost, cfg) {
       g.fillText('NO DATA · 暂无数据', W / 2, H / 2)
       return
     }
-    let ym = c.max != null ? c.max : vm * 1.15 || 1
-    if (c.max == null) {
-      const mag = Math.pow(10, Math.floor(Math.log10(ym)))
-      ym = (Math.ceil((ym / mag) * 2) / 2) * mag
-    }
+    /* A fixed top (percentages) is cut in four; otherwise the gridlines are round numbers
+       (charts/scale.ts). `unit: 'bytes'` labels the axis in one unit, 「50 MB/s」, or 「50M」 on a
+       narrow chart; `unit: 'count'` keeps whole steps. A zero reads 「0」 / 「0%」, never 「0.0%」. */
+    const auto =
+      c.max == null ? niceAxis(vm, { bytes: c.unit === 'bytes', integer: c.unit === 'count' }) : null
+    const ym = auto ? auto.max : c.max,
+      step = auto ? auto.step : c.max / 4,
+      lines = Math.round(ym / step)
+    const label = (v: number): string =>
+      c.unit === 'bytes' && auto
+        ? rateLabel(v, auto.unit, W < 420)
+        : v
+          ? c.fmt(v, true)
+          : c.fmt(0, true).replace(/^0\.0+/, '0')
+    const labels = Array.from({ length: lines + 1 }, (_, i) => label(step * i))
+    // the left margin fits the widest label (46 px as before for the short ones)
+    const L = Math.max(46, Math.ceil(Math.max(...labels.map(t => g.measureText(t).width))) + 14),
+      pw = W - L - R
     const X = t => L + ((t - t0) / (t1 - t0)) * pw,
       Y = v => T + ph - (v / ym) * ph
     g.strokeStyle = css('line')
@@ -63,15 +75,14 @@ function chart(host: ChartHost, cfg) {
     g.fillStyle = css('ink4')
     g.textAlign = 'right'
     g.textBaseline = 'middle'
-    for (let i = 0; i <= 4; i++) {
-      const v = (ym * i) / 4,
-        y = Math.round(Y(v)) + 0.5
+    for (let i = 0; i <= lines; i++) {
+      const y = Math.round(Y(step * i)) + 0.5
       g.setLineDash(i ? [2, 4] : [])
       g.beginPath()
       g.moveTo(L, y)
       g.lineTo(W - R, y)
       g.stroke()
-      g.fillText(c.fmt(v, true), L - 8, y)
+      g.fillText(labels[i], L - 8, y)
     }
     g.setLineDash([])
     g.textAlign = 'center'

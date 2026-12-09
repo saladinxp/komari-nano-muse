@@ -62,7 +62,7 @@
 }
 .core-crew[data-mood='alert'],
 .core-crew[data-mood='busy'] {
-  border-color: var(--amber);
+  border-color: var(--amber-fill);
 }
 .core-crew[data-mood='offline'],
 .core-crew[data-mood='waiting'] {

@@ -1,0 +1,590 @@
+/* 2.1.2-beta.1 · 探针 view: the 1.3-style dense card in 2.x surfaces, and the compact node
+   detail page used when the admin turns 「家」 off. */
+
+/* ── 探针 grid: 4 columns at 1440, 5 from about 1600, one column on phones ── */
+.nodes-probe {
+  grid-template-columns: repeat(auto-fill, minmax(296px, 1fr));
+  gap: 14px;
+}
+.nodes-probe .nc.pb {
+  padding: 12px 14px 10px;
+}
+.pb-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font: 9.5px var(--fm);
+  letter-spacing: 0.08em;
+}
+.pb-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pb-state .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+}
+.pb-badge {
+  flex: none;
+  padding: 0 6px;
+  line-height: 16px;
+  border: 1px solid currentColor;
+  color: var(--cyan);
+  font: 9px var(--fm);
+  letter-spacing: 0.12em;
+}
+.nc.pb.alert .pb-state {
+  color: var(--coral);
+}
+.nc.pb.off .pb-state,
+.nc.pb.off .pb-badge {
+  color: var(--coral);
+}
+.pb .nc-h {
+  gap: 8px;
+}
+.pb .flag {
+  width: 26px;
+  height: 22px;
+  border-radius: 0;
+  font-size: 9.5px;
+}
+.pb .nc-n {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pb-group {
+  flex: none;
+  max-width: 34%;
+  padding: 0 6px;
+  line-height: 18px;
+  border: 1px solid var(--line);
+  color: var(--ink3);
+  font: 10px var(--fc);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 系统 · CPU, one line under the name (the system table's other rows moved to tooltips,
+   the footer and the traffic box in 2.1.2-beta.5) */
+.pb-spec {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--ink3);
+  font: 10px/1.5 var(--fm);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pb-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-height: 28px;
+  margin-top: 8px;
+  padding: 5px 8px;
+  background: var(--blue-s);
+  color: var(--ink2);
+  font: 10px var(--fm);
+}
+.pb-plan span {
+  padding: 0 5px;
+  line-height: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.pb-plan span.tag-c {
+  border-color: transparent;
+}
+.pb-plan .pb-none {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink4);
+}
+.pb-price {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.pb-left {
+  font-weight: 500;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+.pb-plan span + .pb-left,
+.pb-plan .pb-none + .pb-left {
+  margin-left: auto;
+}
+.pb-left.w {
+  color: var(--amber);
+}
+.pb-left.h {
+  color: var(--coral);
+}
+.pb-main {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 9px;
+}
+.pb-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+.pb-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.pb-ring .tr {
+  fill: none;
+  stroke: var(--line2);
+  stroke-width: 4;
+}
+.pb-ring .fg {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 4;
+  transition: stroke-dashoffset 0.8s var(--ease);
+}
+.pb-ring .fg.w {
+  stroke: var(--amber-fill);
+}
+.pb-ring .fg.h {
+  stroke: var(--coral);
+}
+.pb-ring b {
+  position: absolute;
+  inset: 0 0 9px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.pb-ring small {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15px;
+  text-align: center;
+  color: var(--ink3);
+  font: 7.5px var(--fm);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.pb-bars {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.pb-bar {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 34px 54px;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink3);
+  font: 10px var(--fm);
+}
+.pb-bar .thin {
+  height: 5px;
+  border-radius: 0;
+}
+.pb-bar .thin i {
+  border-radius: 0;
+}
+.pb-bar:nth-child(2) .thin i {
+  background: var(--cyan);
+}
+.pb-bar:nth-child(3) .thin i {
+  background: var(--disk);
+}
+.pb-bar b {
+  text-align: right;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pb-bar em {
+  text-align: right;
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--ink4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 实时速率 (one line per direction: arrow · hour line · now) | 累计流量 — 1.3's rate box */
+.pb-net {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 8px;
+  padding: 5px 9px 6px;
+  border: 1px solid var(--line2);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  font: 10.5px var(--fm);
+  font-variant-numeric: tabular-nums;
+}
+.pb-net-h {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  color: var(--ink4);
+  font: 9px/13px var(--fc);
+  white-space: nowrap;
+}
+.pb-rate {
+  min-width: 0;
+  padding-right: 9px;
+}
+.pb-total {
+  padding-left: 9px;
+  border-left: 1px solid var(--line2);
+}
+.pb-rate-r {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) 64px;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+}
+.pb-net i {
+  font-style: normal;
+}
+.pb-rate-r b {
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+.pb-total > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  white-space: nowrap;
+}
+.pb-total b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.pb-total small {
+  margin-left: 2px;
+  color: var(--ink3);
+  font-size: 8.5px;
+  font-weight: 400;
+}
+.pb-net .u {
+  color: var(--blue);
+}
+.pb-net .d {
+  color: var(--cyan);
+}
+/* the line takes its row's colour; empty (no samples yet) shows a dashed base */
+.pb-spark {
+  display: block;
+  min-width: 0;
+  height: 14px;
+}
+.pb-spark:empty {
+  background: linear-gradient(90deg, var(--line2) 50%, transparent 0) left bottom / 4px 1px repeat-x;
+}
+.pb-spark svg {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+.pb-spark .pb-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.pb-spark .pb-area {
+  fill: currentColor;
+  fill-opacity: 0.12;
+}
+/* 配额: a thin bar across the traffic box, only for nodes with a traffic limit */
+.pb-quota {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--line2);
+  color: var(--ink4);
+  font: 9px var(--fc);
+}
+.pb-quota .thin {
+  height: 3px;
+  border-radius: 0;
+}
+.pb-quota .thin i {
+  border-radius: 0;
+}
+.pb-quota b {
+  color: var(--ink2);
+  font: 500 9.5px var(--fm);
+  white-space: nowrap;
+}
+/* TCP · UDP · 进程 ride on the 实时速率 header */
+.pb-conn {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink3);
+  font: 9px/13px var(--fm);
+  font-variant-numeric: tabular-nums;
+}
+.pb-conn b {
+  color: var(--ink2);
+  font-weight: 500;
+}
+.pb-ping {
+  margin: 8px 0;
+  font: 10px var(--fm);
+  font-variant-numeric: tabular-nums;
+}
+/* the 回声 row, pressed: name · latest · loss · one-hour heartbeat strip */
+.pb-line {
+  display: grid;
+  grid-template-columns: 52px 50px 34px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 17px;
+  line-height: 17px;
+}
+.pb-line + .pb-line {
+  border-top: 1px dashed var(--line);
+}
+.pb-line > i,
+.pb-line > b,
+.pb-line > em {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-style: normal;
+}
+.pb-line > i {
+  color: var(--ink2);
+  font: 10px var(--fc);
+}
+.pb-line > b {
+  color: var(--cyan);
+  font: 500 11px var(--fm);
+}
+.pb-line > em {
+  color: var(--ink3);
+  font-size: 9px;
+  text-align: right;
+}
+.pb-line.warn > b {
+  color: var(--amber);
+}
+.pb-line.bad > b,
+.pb-line.bad > em {
+  color: var(--coral);
+}
+.pb-line.idle > b {
+  color: var(--ink4);
+}
+/* no task yet: the reason takes the loss and strip columns */
+.pb-line.idle > em,
+.pb-line > .probe-empty {
+  grid-column: 3 / -1;
+  color: var(--ink3);
+  font: 9px/17px var(--fc);
+  text-align: left;
+}
+.pb-line > .probe-empty {
+  grid-column: 2 / -1;
+}
+.pb-trend,
+.pb-trend > svg {
+  height: 13px;
+}
+.pb-more {
+  padding-top: 2px;
+  border-top: 1px dashed var(--line);
+  color: var(--ink4);
+  font: 9px var(--fc);
+}
+.pb-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 7px;
+  border-top: 1px solid var(--line2);
+  color: var(--ink3);
+  font: 9.5px var(--fm);
+}
+.nc.pb.off:not(.joke) .pb-main,
+.nc.pb.off:not(.joke) .pb-net {
+  opacity: 0.55;
+}
+
+/* ── 1.3's offline joke act: 遭受攻击 (coral) / 过载 (amber) ── */
+.nc.pb.joke {
+  --pb-alarm: var(--coral);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--coral) 9%, var(--paper)), var(--paper)) padding-box,
+    linear-gradient(120deg, var(--coral), color-mix(in srgb, var(--coral) 35%, var(--line))) border-box;
+}
+.nc.pb.overload {
+  --pb-alarm: var(--amber);
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--amber-fill) 9%, var(--paper)), var(--paper)) padding-box,
+    linear-gradient(120deg, var(--amber-fill), color-mix(in srgb, var(--amber-fill) 35%, var(--line)))
+      border-box;
+}
+.nc.pb.overload .pb-state,
+.nc.pb.overload .pb-badge,
+.nc.pb.overload .pb-alarm {
+  color: var(--amber);
+}
+.nc.pb.overload .thin i.h {
+  background: var(--amber-fill) !important;
+}
+.nc.pb.joke .pb-net {
+  border-color: color-mix(in srgb, var(--coral) 25%, var(--line2));
+}
+.nc.pb.joke .pb-rate-r {
+  color: var(--pb-alarm);
+}
+.pb-alarm {
+  color: var(--coral);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+/* the badge blinks in two steps (two repaints a cycle), like 1.3's alarm: outlined, then filled.
+   Explicit colours, not currentColor: inside the keyframe currentColor would follow the animated
+   text colour and fill the badge with paper. */
+.nc.pb.joke .pb-badge {
+  color: var(--pb-alarm);
+  animation: pbBlink 1.6s steps(2, jump-none) infinite;
+}
+@keyframes pbBlink {
+  to {
+    background: var(--pb-alarm);
+    border-color: var(--pb-alarm);
+    color: var(--paper);
+  }
+}
+[data-motion='off'] .nc.pb.joke .pb-badge {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc.pb.joke .pb-badge {
+    animation: none;
+  }
+}
+@media (max-width: 680px) {
+  .nodes-probe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── node detail without 「家」 (admin setting home_scene = off) ──
+   Close to 1.3's one-screen page: name, four readouts, spec table, curves; traffic below. */
+[data-home-scene='off'] #pg-detail.on {
+  display: flex;
+  flex-direction: column;
+}
+[data-home-scene='off'] #pg-detail > .ph {
+  order: 0;
+}
+[data-home-scene='off'] #pg-detail > .home-row {
+  order: 1;
+}
+[data-home-scene='off'] #pg-detail > #detSpec {
+  order: 2;
+}
+[data-home-scene='off'] #pg-detail > .sec {
+  order: 3;
+}
+[data-home-scene='off'] #pg-detail > #detTraffic {
+  order: 4;
+}
+[data-home-scene='off'] #pg-detail .home {
+  display: none;
+}
+[data-home-scene='off'] #pg-detail .ph-art {
+  display: none;
+}
+[data-home-scene='off'] #pg-detail .ph {
+  padding-bottom: 0;
+}
+[data-home-scene='off'] #pg-detail .ph h1 {
+  margin-top: 10px;
+  font-size: clamp(30px, 3vw, 44px);
+}
+[data-home-scene='off'] #pg-detail .home-row {
+  display: block;
+  margin-top: 16px;
+}
+[data-home-scene='off'] #pg-detail .home-row .dg {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+[data-home-scene='off'] #pg-detail .home-row .dg > div {
+  padding: 16px 20px;
+}
+[data-home-scene='off'] #pg-detail > .sec {
+  margin-top: 28px;
+}
+@media (max-width: 1100px) {
+  [data-home-scene='off'] #pg-detail .home-row .dg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  [data-home-scene='off'] #pg-detail .home-row .dg {
+    gap: 10px;
+  }
+  [data-home-scene='off'] #pg-detail .home-row .dg > div {
+    gap: 10px;
+    padding: 12px;
+  }
+  [data-home-scene='off'] #pg-detail .gz {
+    width: 58px;
+    height: 58px;
+  }
+  [data-home-scene='off'] #pg-detail .gz b {
+    font-size: 16px;
+  }
+}
+.pb-foot > * {
+  white-space: nowrap;
+}
+.pb-load {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 2.1.2-beta.6 · theme switches: no 星阵 / 星核 / 回声 / 探针 buttons unless view_switch is on;
+   值班室 off hides every link to it (header, signal log, the 「家」 header) */
+[data-view-switch='off'] #viewSeg,
+[data-duty='off'] a[href='/duty'] {
+  display: none !important;
+}

@@ -190,12 +190,8 @@ try {
     assert.equal(at('e-hot:call') - at('e-hot:spike'), 60_000)
     assert.equal(at('e-quiet:idle'), 600_000)
     assert.ok(E.discovered().call.count >= 1)
-    /* the home page signal log uses the plain voice: no characters, no jokes */
-    E.dutyLog().forEach(e => {
-      assert.ok(e.plain && e.plain.startsWith(S.nodes.find(n => n.uuid === e.uuid).name), e.kind)
-      assert.ok(E.SIGNAL_TAG[e.kind], e.kind + ' tag')
-    })
-    assert.equal(E.dutyLog().find(e => e.kind === 'offline').plain, 'Flap 失去信号')
+    /* each entry names its node, in the duty-room voice */
+    E.dutyLog().forEach(e => assert.ok(e.text.startsWith(S.nodes.find(n => n.uuid === e.uuid).name), e.kind))
   })
 
   await test('home objects follow node data', async () => {

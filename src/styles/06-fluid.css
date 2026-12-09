@@ -73,22 +73,8 @@ main {
   font-size: clamp(17px, 1.15vw, 28px);
   letter-spacing: 0.06em;
 }
-.hero-quote {
-  font-size: clamp(12px, 0.72vw, 17px);
-  max-width: 30em;
-  line-height: 1.9;
-}
 .eyebrow {
   font-size: clamp(9px, 0.55vw, 13px);
-}
-.hero-actions {
-  font-size: clamp(12px, 0.7vw, 16px);
-  gap: clamp(18px, 1.5vw, 36px);
-  margin-top: clamp(22px, 1.7vw, 40px);
-}
-.hero-actions button {
-  padding: 12px 18px;
-  gap: clamp(18px, 2vw, 42px);
 }
 .telemetry {
   width: 100%;
@@ -128,133 +114,6 @@ main {
 .art-index span {
   font-size: clamp(8px, 0.48vw, 11px);
 }
-.hero-console {
-  position: relative;
-  z-index: 3;
-  grid-column: 2;
-  grid-row: 1;
-  border-left: 1px solid var(--line);
-  border-right: 1px solid var(--line);
-  padding: clamp(24px, 1.9vw, 44px) clamp(20px, 1.6vw, 38px);
-  background: color-mix(in srgb, var(--paper) 60%, transparent);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(26px, 1.8vw, 40px);
-  min-width: 0;
-}
-.console-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.console-heading h2 {
-  font: 500 clamp(13px, 0.8vw, 19px) var(--fc);
-  letter-spacing: 0.04em;
-}
-.console-heading > span {
-  font: clamp(9px, 0.5vw, 12px) var(--fm);
-  letter-spacing: 0.06em;
-  color: var(--cyan);
-}
-.fleet-row + .fleet-row {
-  margin-top: 17px;
-}
-.fleet-row-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-}
-.fleet-row-top > span {
-  font: clamp(10px, 0.6vw, 14px) var(--fm);
-  color: var(--ink2);
-}
-.fleet-row-top b {
-  font-size: clamp(19px, 1.25vw, 29px);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-.fleet-row-top b small {
-  font-size: 0.52em;
-  color: var(--ink3);
-  margin-left: 3px;
-}
-.fleet-row .thin {
-  height: 4px;
-  margin: 9px 0 6px;
-}
-.fleet-row:nth-child(2) .thin i {
-  background: var(--cyan);
-}
-.fleet-row:nth-child(3) .thin i {
-  background: #8c9fc6;
-}
-.fleet-row > small {
-  font: clamp(9px, 0.53vw, 12px) var(--fc);
-  color: var(--ink3);
-  letter-spacing: 0.015em;
-}
-.watch-area .console-heading {
-  margin-bottom: 10px;
-}
-.watch-list {
-  border-top: 1px solid var(--line);
-}
-.watch-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line2);
-  font-size: clamp(11px, 0.65vw, 15px);
-}
-.watch-row:hover .watch-name {
-  color: var(--blue);
-}
-.watch-row > span:first-child {
-  min-width: 0;
-}
-.watch-name {
-  display: block;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-weight: 500;
-}
-.watch-reason {
-  display: block;
-  font-size: clamp(9px, 0.52vw, 12px);
-  color: var(--ink3);
-  margin-top: 3px;
-}
-.watch-value {
-  font: clamp(11px, 0.65vw, 15px) var(--fm);
-  color: var(--coral);
-  white-space: nowrap;
-  flex: none;
-}
-.watch-row.expiry .watch-value {
-  color: var(--amber);
-}
-.watch-all {
-  font: clamp(10px, 0.6vw, 14px) var(--fc);
-  color: var(--blue);
-  display: block;
-  padding-top: 14px;
-  text-align: left;
-}
-.watch-empty {
-  padding: 18px 0 10px;
-  color: var(--ink3);
-  font: clamp(11px, 0.6vw, 14px) var(--fc);
-  line-height: 1.8;
-}
 .readouts .ro {
   padding: clamp(21px, 1.6vw, 38px) clamp(22px, 2vw, 48px);
 }
@@ -275,9 +134,6 @@ main {
 }
 .kicker {
   font-size: clamp(10px, 0.58vw, 13px);
-}
-.attention-btn {
-  font-size: clamp(11px, 0.65vw, 15px);
 }
 .sec {
   margin-top: clamp(30px, 2vw, 48px);
@@ -398,20 +254,8 @@ main {
     width: 100%;
     margin-left: 0;
   }
-  .hero-console {
-    padding-inline: 20px;
-  }
   .hero-copy {
     padding-inline: 26px;
-  }
-  .watch-row {
-    padding: 10px 0;
-  }
-  .hero-console {
-    gap: 24px;
-  }
-  .console-heading {
-    margin-bottom: 16px;
   }
 }
 @media (max-width: 1279px) {
@@ -429,20 +273,6 @@ main {
     grid-row: 1;
     min-height: 410px;
   }
-  .hero-console {
-    grid-column: 1/-1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: 1fr 1.1fr;
-    gap: 34px;
-    padding: 26px 30px;
-    border: 0;
-    border-top: 1px solid var(--line);
-  }
-  .hero-console .watch-area {
-    border-left: 1px solid var(--line);
-    padding-left: 30px;
-  }
   .hero h1 {
     font-size: clamp(48px, 5.3vw, 68px);
   }
@@ -451,9 +281,6 @@ main {
   }
   .hero-sub {
     font-size: 20px;
-  }
-  .hero-quote {
-    font-size: 13px;
   }
   .hero .portrait {
     min-height: 0;
@@ -491,9 +318,6 @@ main {
   }
   .hero h1 {
     font-size: 52px;
-  }
-  .hero-console {
-    padding: 24px;
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -576,21 +400,6 @@ main {
     font-size: 16px;
     max-width: none;
   }
-  .hero-quote {
-    font-size: 12px;
-    max-width: none;
-  }
-  .hero-actions {
-    font-size: 12px;
-    gap: 18px;
-  }
-  .hero-actions button {
-    padding: 11px 14px;
-    gap: 14px;
-  }
-  .hero-actions a {
-    font-size: 11px;
-  }
   .telemetry {
     margin-top: 26px;
     max-width: none;
@@ -623,49 +432,6 @@ main {
   .portrait video {
     object-position: 50% 22%;
   }
-  .hero-console {
-    display: block;
-    padding: 24px 22px;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-    border-right: 0;
-  }
-  .hero-console .watch-area {
-    padding: 22px 0 0;
-    margin-top: 22px;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .console-heading h2 {
-    font-size: 14px;
-  }
-  .console-heading > span {
-    font-size: 10px;
-  }
-  .fleet-row-top > span {
-    font-size: 11px;
-  }
-  .fleet-row-top b {
-    font-size: 22px;
-  }
-  .fleet-row > small {
-    font-size: 11px;
-  }
-  .watch-row {
-    font-size: 13px;
-  }
-  .watch-reason {
-    font-size: 11px;
-  }
-  .watch-value {
-    font-size: 12px;
-  }
-  .watch-all {
-    font-size: 12px;
-  }
-  .watch-empty {
-    font-size: 12px;
-  }
   .readouts .ro {
     padding: 20px 18px !important;
   }
@@ -684,14 +450,8 @@ main {
   .ro .net {
     font-size: 15px;
   }
-  .station-status {
-    gap: 10px;
-  }
   .kicker {
     font-size: 9px;
-  }
-  .attention-btn {
-    font-size: 10px;
   }
   .grid {
     grid-template-columns: 1fr;

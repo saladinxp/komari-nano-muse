@@ -6,6 +6,7 @@
 import { S, visible } from '../../state'
 import type { KomariNode } from '../../types/komari'
 import { nav } from '../../router'
+import { showAttention } from '../../nodes/list'
 import { $, esc, fClock, fS, fUp, store } from '../../utils/format'
 import { metrics } from '../../utils/metrics'
 import { art, onArt } from '../../cast/art'
@@ -317,7 +318,7 @@ function bindDuty(): void {
     if (h?.muse) {
       /* her notebook: the dashboard filtered to nodes that need attention */
       nav('/')
-      $('attentionBtn').click()
+      showAttention()
       return
     }
     select(h ? h.uuid : null)

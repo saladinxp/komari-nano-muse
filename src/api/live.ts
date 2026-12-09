@@ -1,6 +1,7 @@
 import { uChar } from '../hero/settings'
 import { rSummary } from '../hero/summary'
 import { rNodes, uNodes } from '../nodes/list'
+import { noteRates } from '../nodes/telemetry'
 import { rBilling } from '../pages/billing'
 import { uDuty } from '../pages/duty'
 import { observe } from '../cast/events'
@@ -10,7 +11,7 @@ import { rStab } from '../pages/stability'
 import { rMap } from '../pages/worldmap'
 import { S } from '../state'
 import type { KomariLatestStatus, LiveRecord } from '../types/komari'
-import { $ } from '../utils/format'
+import { $, fClock } from '../utils/format'
 import { flat, fromLatest } from '../utils/metrics'
 import { rpc2 } from './client'
 
@@ -172,6 +173,8 @@ function apply(online: string[], data: Record<string, LiveRecord>) {
   S.online = new Set(online)
   for (const k in data) S.live[k] = data[k]
   S.lastSync = new Date()
+  liveHint()
+  noteRates(+S.lastSync)
   onLive(first || prev !== [...S.online].sort().join())
 }
 function setLive(ok: boolean) {
@@ -182,12 +185,21 @@ function setLive(ok: boolean) {
   l.classList.toggle('ok', ok)
   l.classList.toggle('bad', !ok)
   $('liveTxt').textContent = !ok ? '正在重连' : poll ? '轮询更新' : '实时连接'
-  l.title = poll
+  liveHint()
+  rSummary()
+}
+/* The chip's tooltip: why it is polling or was refused, otherwise when data last arrived (the
+   home page's own sync line went in 2.1.2-beta.14). */
+function liveHint() {
+  const ok = S.connected,
+    poll = ok && S.liveVia === 'poll'
+  $('live').title = poll
     ? 'WebSocket 连不上（常见于反向代理没转发 Upgrade 头），已改用 HTTP 每 3 秒刷新；数据照常更新'
     : !ok && pollDenied
       ? 'Komari 拒绝了这个页面的请求（403）：反向代理很可能改写了 Host 头。请在反代里加 proxy_set_header Host $host;'
-      : ''
-  rSummary()
+      : S.lastSync
+        ? (ok ? '最近同步 ' : '连接中断 · 最后同步 ') + fClock(S.lastSync)
+        : ''
 }
 function onLive(statusChanged) {
   observe()

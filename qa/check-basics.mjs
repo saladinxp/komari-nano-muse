@@ -49,10 +49,10 @@ try {
   assert.equal(await p.locator('.echo-card').first().locator('.echo-target').count(), 3)
   await p.click('[data-p="traffic"]')
   await p.waitForSelector('#trafficChart canvas')
-  assert.equal(await p.locator('.traffic-node').count(), 16)
+  assert.equal(await p.locator('#trafficNodes tbody tr').count(), 16)
   assert.match(await p.textContent('#trafficTiles'), /累计上传.*累计下载.*累计双向/s)
   assert.match(await p.textContent('#trafficHistoryMeta'), /16 \/ 16/)
-  const anchor = p.locator('.traffic-node a').first()
+  const anchor = p.locator('#trafficNodes tbody a').first()
   await anchor.focus()
   await p.waitForTimeout(2800)
   assert.equal(
@@ -80,17 +80,17 @@ try {
   await p.evaluate(() => window.releaseTraffic())
   await p.waitForFunction(() => document.getElementById('trafficHistoryMeta').textContent.includes('2 / 2'))
   assert.equal(
-    await p.locator('.traffic-node').count(),
+    await p.locator('#trafficNodes tbody tr').count(),
     2,
     'late whole-fleet response cannot restore old scope',
   )
   await p.selectOption('#trafficGroup', 'ALL')
   await p.fill('#trafficSearch', 'Tokyo')
-  assert.equal(await p.locator('.traffic-node').count(), 1)
+  assert.equal(await p.locator('#trafficNodes tbody tr').count(), 1)
   await p.fill('#trafficSearch', '')
   await p.selectOption('#trafficSort', 'total')
-  assert.match(await p.locator('.traffic-node a').first().textContent(), /London/)
-  await p.locator('.traffic-node a').first().click()
+  assert.match(await p.locator('#trafficNodes tbody a').first().textContent(), /London/)
+  await p.locator('#trafficNodes tbody a').first().click()
   assert.match(await p.textContent('#detTraffic'), /累计上传.*累计下载.*累计双向.*配置配额/s)
   await p.click('[data-p="traffic"]')
   for (const width of [1440, 900, 680, 390, 320]) {

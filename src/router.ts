@@ -1,4 +1,3 @@
-import { rSignalLog } from './hero/signal'
 import { rNodes } from './nodes/list'
 import { syncEchoTrends } from './nodes/echo'
 import { rBilling } from './pages/billing'
@@ -8,7 +7,7 @@ import { openStab } from './pages/stability'
 import { rMap } from './pages/worldmap'
 import { openTraffic } from './pages/traffic'
 import type { Page } from './types/state'
-import { HASH_ROUTER, S } from './state'
+import { HASH_ROUTER, S, dutyOn } from './state'
 import { $ } from './utils/format'
 import { hideTip } from './ui/tip'
 
@@ -21,8 +20,12 @@ function route() {
   if (p.startsWith('/detail/')) {
     page = 'detail'
     S.det.uuid = decodeURIComponent(p.slice(8).split('/')[0])
-  } else if (p === '/duty') page = 'duty'
-  else if (p === '/stability') page = 'stability'
+  } else if (p === '/duty') {
+    /* 2.1.2-beta.6: 值班室 turned off in the theme settings → 总览 */
+    if (dutyOn()) page = 'duty'
+    else if (HASH_ROUTER()) history.replaceState(null, '', '#/')
+    else history.replaceState(null, '', '/')
+  } else if (p === '/stability') page = 'stability'
   else if (p === '/worldmap' || p === '/map') page = 'worldmap'
   else if (p === '/billing') page = 'billing'
   else if (p === '/traffic') page = 'traffic'
@@ -35,10 +38,8 @@ function route() {
     .forEach(a =>
       a.classList.toggle('on', a.dataset.p === page || (page === 'detail' && a.dataset.p === 'dashboard')),
     )
-  if (page === 'dashboard') {
-    rNodes()
-    rSignalLog()
-  } else if (page === 'duty') openDuty()
+  if (page === 'dashboard') rNodes()
+  else if (page === 'duty') openDuty()
   else if (page === 'detail') openDetail()
   else if (page === 'stability') openStab()
   else if (page === 'worldmap') rMap()

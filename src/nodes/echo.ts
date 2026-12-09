@@ -8,7 +8,7 @@ import {
   resetPingTasks,
 } from '../api/client'
 import { filtered, updateNodeSignals } from './list'
-import { echoTimeoutHint, renderEchoTrend } from './echo-trend'
+import { echoState, renderEchoTrend } from './echo-trend'
 import { resetNodeTelemetry } from './telemetry'
 import { nodeBy } from '../router'
 import { S, visible } from '../state'
@@ -74,15 +74,8 @@ function echoTrace(task, now = Date.now()) {
   return `<span class="echo-trend" data-echo-trend="${Number(task.id)}">${renderEchoTrend(task, 135, now)}</span>`
 }
 function echoTarget(t) {
-  const p = t.last,
-    stale = p && Date.now() - p.t > Math.max(300000, ((t.interval || 60) + (t.bucketSeconds || 0)) * 1000),
-    timeout = p && (p.timeout || p.loss === 1),
-    bad = timeout || (t.loss != null && t.loss >= 5),
-    warn = stale || (t.loss != null && t.loss > 0)
-  const hint = echoTimeoutHint(t)
-  const val = !p ? '—' : timeout ? '超时' : p.lat == null ? '—' : fMs(p.lat),
-    age = !p ? '暂无样本' : stale ? '旧样本 · ' + fClock(new Date(p.t)) : '采样 ' + fClock(new Date(p.t))
-  return `<div class="echo-target${bad ? ' bad' : warn ? ' warn' : ''}" title="${esc(age)} · 1H 均值 ${esc(fMs(t.avg))} · 1H 丢包 ${t.loss == null ? '—' : t.loss.toFixed(1) + '%'}${hint ? ' · ' + esc(hint) : ''}"><span class="echo-target-name" title="${esc(t.fullName || t.name)}">${esc(echoTaskName(t.name))}</span><strong>${esc(val)}</strong><span class="echo-loss">${t.loss == null ? '—' : (t.loss === 100 ? '100' : t.loss.toFixed(1)) + '%'}<small>丢包</small></span>${echoTrace(t)}${hint ? '<span class="echo-timeout-note">' + esc(hint) + '</span>' : ''}</div>`
+  const st = echoState(t)
+  return `<div class="echo-target${st.tone ? ' ' + st.tone : ''}" title="${esc(st.age)} · 1H 均值 ${esc(fMs(t.avg))} · 1H 丢包 ${t.loss == null ? '—' : t.loss.toFixed(1) + '%'}${st.hint ? ' · ' + esc(st.hint) : ''}"><span class="echo-target-name" title="${esc(t.fullName || t.name)}">${esc(echoTaskName(t.name))}</span><strong>${esc(st.value)}</strong><span class="echo-loss">${st.loss}<small>丢包</small></span>${echoTrace(t)}${st.hint ? '<span class="echo-timeout-note">' + esc(st.hint) + '</span>' : ''}</div>`
 }
 function echoBody(n) {
   const entry = S.echo.entries[n.uuid]

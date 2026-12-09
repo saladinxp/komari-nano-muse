@@ -149,7 +149,6 @@ export interface PingTaskDef {
 export interface ThemeSettings {
   hero_title?: string
   hero_subtitle?: string
-  hero_quote?: string
   brand_sub?: string
   default_mode?: 'auto' | 'light' | 'dark' | string
   visual_effects?: 'on' | 'off' | string

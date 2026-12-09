@@ -95,12 +95,12 @@ try {
   // memory past 75 % of the 80 % alert threshold turns amber
   assert.ok(await p.$eval('#dayMem .day-bar', b => b.classList.contains('w') || b.classList.contains('h')))
 
-  // node cards: a 24 h line, and the sort by 24 h usage puts London 13 first
-  assert.match(await p.textContent('[data-traffic-k="du"]'), /^↑ 24h [\d.]+ (GB|TB|MB)$/)
+  // node table: 24 h columns, and the sort by 24 h usage puts London 13 first
+  assert.match(await p.textContent('[data-traffic-k="du"]'), /^[\d.]+ (GB|TB|MB)$/)
   await p.selectOption('#trafficSort', 'day')
   await p.waitForTimeout(200)
-  assert.equal(await p.textContent('#trafficNodes .traffic-node-head a'), 'London 13')
-  const cards = await p.$$eval('#trafficNodes .traffic-node', els =>
+  assert.equal(await p.textContent('#trafficNodes tbody a'), 'London 13')
+  const cards = await p.$$eval('#trafficNodes tbody tr', els =>
     els.map(e => [
       e.querySelector('[data-traffic-k="du"]').textContent,
       e.querySelector('[data-traffic-k="dd"]').textContent,
@@ -108,13 +108,13 @@ try {
   )
   const totals = cards.map(([u, d]) => bytes(u) + bytes(d))
   // displayed values are rounded, so allow the rounding of two numbers
-  for (let i = 1; i < totals.length; i++) assert.ok(totals[i] <= totals[i - 1] * 1.02, 'cards in 24 h order')
+  for (let i = 1; i < totals.length; i++) assert.ok(totals[i] <= totals[i - 1] * 1.02, 'rows in 24 h order')
 
   // the group filter narrows the panel too
   const groups = await p.$$eval('#trafficGroup option', o => o.map(x => x.value).filter(v => v !== 'ALL'))
   await p.selectOption('#trafficGroup', groups[0])
   await p.waitForTimeout(200)
-  const shown = new Set(await p.$$eval('#trafficNodes .traffic-node-head a', a => a.map(x => x.textContent)))
+  const shown = new Set(await p.$$eval('#trafficNodes tbody a', a => a.map(x => x.textContent)))
   for (const u of await rows(p, 'dayUsage')) assert.ok(shown.has(u.name), u.name + ' is in the chosen group')
   await p.screenshot({ path: 'qa/shots/traffic-day.png', fullPage: false })
   await p.close()

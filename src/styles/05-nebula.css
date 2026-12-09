@@ -92,14 +92,6 @@ body {
   -webkit-background-clip: text;
   color: transparent;
 }
-.hero-actions button {
-  background: var(--brand-gradient);
-  color: white;
-  box-shadow: 0 4px 12px var(--glow);
-}
-.hero-actions button:hover {
-  box-shadow: 0 6px 20px var(--glow);
-}
 .eyebrow::before {
   background: linear-gradient(135deg, var(--blue), var(--cyan));
 }

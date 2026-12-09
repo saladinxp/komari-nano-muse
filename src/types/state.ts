@@ -1,7 +1,8 @@
 import type { KomariNode, LiveRecord, ThemeSettings } from './komari'
 
 export type Page = 'dashboard' | 'duty' | 'detail' | 'stability' | 'worldmap' | 'billing' | 'traffic'
-export type NodeView = 'large' | 'medium' | 'list'
+/** medium 星阵 · large 星核 · list 回声 · probe 探针 (1.3-style dense card, 2.1.2-beta.1). */
+export type NodeView = 'large' | 'medium' | 'list' | 'probe'
 
 /** Per-node probe summary shown by the Echo view. */
 export interface EchoEntry {
@@ -61,6 +62,7 @@ export interface AppState {
   _charSt?: string
   _detTok?: number
   _watchSignature?: string
+  _dotsSig?: string
   _rt?: ReturnType<typeof setTimeout> | null
   _poll?: ReturnType<typeof setInterval>
 }

@@ -94,10 +94,10 @@ try {
   await (await chat.$('#dutyCanvas')).screenshot({ path: `${out}/duty-visit.png` })
   await chat.close()
 
-  /* home page signal log */
+  /* home page: the offline node leads the 待关注 strip (the signal log lives in 值班室 only) */
   const front = await open({}, base + '/')
-  assert.equal(await front.$eval('#signalLog', e => e.hidden), false, 'signal log shown')
-  assert.match(await front.textContent('#signalList'), /Toronto 16 信号中断/)
+  assert.equal(await front.$('#signalLog'), null, 'no signal log on the home page')
+  assert.match(await front.textContent('#watchList .ws-row'), /Toronto 16\s*离线/)
   /* the mock settings carry a stale saved version tag ('v2.1.0-design.7'): the footer ignores it */
   const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
   assert.equal(await front.textContent('#fVer'), 'v' + version, 'footer shows the real version')
@@ -151,7 +151,7 @@ try {
   const nows = await open({}, 'file://' + resolve('preview/NanoMuse-preview.html') + '?scenario=nows#/')
   await nows.waitForTimeout(2500)
   assert.equal(await nows.textContent('#liveTxt'), '轮询更新')
-  assert.match(await nows.textContent('#kickerTxt'), /最近同步 .* 16 台节点 \/ 1 台离线/)
+  assert.equal((await nows.textContent('#rOn')).replace(/\s/g, ''), '15/16')
   assert.ok(
     await nows.evaluate(
       () =>

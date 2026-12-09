@@ -1,6 +1,7 @@
 import { getJson, hasMetricStore, pingTasks, pmap, queryMetrics } from '../api/client'
 import { HOURS } from './detail'
 import { S, visible } from '../state'
+import { setEchoTaskDefs, syncEchoPresetControls } from '../nodes/echo-presets'
 import { $, esc, fMs, regionCode } from '../utils/format'
 
 /* ══ stability matrix ══ */
@@ -10,6 +11,12 @@ function openStab() {
   $('stHours').innerHTML = hs
     .map(h => `<button data-h="${h[0]}" class="${h[0] === S.stab.hours ? 'on' : ''}">${h[1]}</button>`)
     .join('')
+  /* the target-group tools move here (2.1.2-beta.6); the custom-target list needs the task
+     names, which the overview's loader fills — read them here too when opened directly */
+  syncEchoPresetControls()
+  void pingTasks().then(defs => {
+    if (defs.length && S.page === 'stability') setEchoTaskDefs(defs)
+  })
   loadStab()
 }
 async function loadStab() {
@@ -125,7 +132,7 @@ function rStab() {
     .map((n, i) => {
       const r = c.rows[n.uuid] && c.rows[n.uuid][S.stab.task]
       if (!r)
-        return `<tr data-href="/detail/${encodeURIComponent(n.uuid)}"><td class="nm">${esc(n.name)}</td><td colspan="4" style="color:var(--ink4)">--</td><td class="strip-c"><div class="hs">${'<i></i>'.repeat(SB)}</div></td></tr>`
+        return `<tr data-href="/detail/${encodeURIComponent(n.uuid)}" title="${esc(n.name + ' · 没有这个目标的数据')}"><td class="nm">${esc(n.name)}</td><td>--</td><td class="mm">--</td><td>--</td><td class="rg">${esc(regionCode(n.region))}</td><td class="strip-c"><div class="hs">${'<i></i>'.repeat(SB)}</div></td></tr>`
       const lat = r.lat.filter(v => v != null),
         ls = r.loss.filter(v => v != null)
       const avg = lat.length ? lat.reduce((a, b) => a + b, 0) / lat.length : null,
@@ -148,14 +155,16 @@ function rStab() {
           return `<i class="${cls}" style="height:${hgt}%" title="${fMs(v)} · ${l != null ? l.toFixed(1) : '--'}%"></i>`
         })
         .join('')
-      return `<tr data-href="/detail/${encodeURIComponent(n.uuid)}"><td class="nm"><span class="dot${S.online.has(n.uuid) ? '' : ' off'}"></span>${esc(n.name)}</td><td>${fMs(avg)}</td><td>${lat.length ? fMs(sorted[0]) + ' / ' + fMs(sorted[sorted.length - 1]) : '--'}</td><td style="color:${loss >= 5 ? 'var(--coral)' : loss > 0.5 ? 'var(--amber)' : 'inherit'}">${loss != null ? loss.toFixed(2) + '%' : '--'}</td><td>${esc(regionCode(n.region))}</td><td class="strip-c"><div class="hs">${cells}</div></td></tr>`
+      const range = lat.length ? fMs(sorted[0]) + ' / ' + fMs(sorted[sorted.length - 1]) : '--'
+      /* 2.1.2-beta.6: min / max and region also ride in the row tooltip — phones hide those columns */
+      return `<tr data-href="/detail/${encodeURIComponent(n.uuid)}" title="${esc(`${n.name} · 均值 ${fMs(avg)} · 最小 / 最大 ${range} · 丢包 ${loss != null ? loss.toFixed(2) + '%' : '--'} · ${regionCode(n.region)}`)}"><td class="nm"><span class="dot${S.online.has(n.uuid) ? '' : ' off'}"></span>${esc(n.name)}</td><td>${fMs(avg)}</td><td class="mm">${range}</td><td style="color:${loss >= 5 ? 'var(--coral)' : loss > 0.5 ? 'var(--amber)' : 'inherit'}">${loss != null ? loss.toFixed(2) + '%' : '--'}</td><td class="rg">${esc(regionCode(n.region))}</td><td class="strip-c"><div class="hs">${cells}</div></td></tr>`
     })
     .join('')
   $('stBody').innerHTML =
-    `<table class="mx"><thead><tr><th>NODE</th><th>AVG</th><th>MIN / MAX</th><th>LOSS</th><th>REGION</th><th>${S.stab.hours}H · ${SB} SLICES</th></tr></thead><tbody>${body}</tbody></table>`
+    `<table class="mx"><thead><tr><th>节点</th><th>均值</th><th class="mm">最小 / 最大</th><th>丢包</th><th class="rg">地区</th><th>${S.stab.hours > 24 && S.stab.hours % 24 === 0 ? S.stab.hours / 24 + ' 天' : S.stab.hours + ' 小时'} · ${SB} 段</th></tr></thead><tbody>${body}</tbody></table>`
   const tot = good + warn + bad
   $('stMeta').innerHTML =
-    `<span>TASK<b>${esc((c.tasks.find(t => t.id === S.stab.task) || {}).name || '')}</b></span><span>WINDOW<b>${S.stab.hours}H</b></span><span>HEALTHY<b>${tot ? ((good / tot) * 100).toFixed(1) : '--'}%</b></span><span>JITTER<b>${warn}</b></span><span>LOSS<b>${bad}</b></span>`
+    `<span title="稳定的时间段占比">稳定<b>${tot ? ((good / tot) * 100).toFixed(1) : '--'}%</b></span><span title="抖动或轻微丢包的时间段">抖动<b>${warn} 段</b></span><span title="丢包 ≥ 5% 的时间段">丢包<b>${bad} 段</b></span>`
 }
 
 /* Event wiring, called once from main after the views are mounted. */

@@ -7,13 +7,7 @@
           <div class="hero-crest"><!-- HERO_MARK --></div>
           <h1 id="heroTitle">NanoMuse</h1>
         </div>
-        <div class="hero-logotype-sub">NANO MUSE · LISTEN TO THE SIGNAL</div>
         <div class="hero-sub" id="heroSub">静默观测，信号常在。</div>
-        <p class="hero-quote" id="heroQuote"></p>
-        <div class="hero-actions">
-          <button id="exploreBtn">查看节点 <span aria-hidden="true">↘</span></button
-          ><a href="/stability" data-nav>链路稳定性 <span aria-hidden="true">↗</span></a>
-        </div>
         <div class="telemetry" role="img" aria-label="信号光环图例" id="telemetry">
           <div class="telemetry-head">
             <span id="historyScope">CPU / 24H</span><b id="fleetPeak">等待历史数据</b>
@@ -25,36 +19,27 @@
           </ul>
         </div>
       </div>
-      <aside class="hero-console" aria-label="资源与待关注节点">
-        <div class="fleet-resources">
-          <div class="console-heading">
-            <h2>资源概览</h2>
-            <span id="overviewState">CONNECTING</span>
-          </div>
-          <div class="fleet-row">
-            <div class="fleet-row-top"><span>CPU</span><b id="fleetCpuLive">—</b></div>
-            <div class="thin"><i id="fleetCpuBar"></i></div>
-            <small id="fleetCpuCapacity">等待节点上报</small>
-          </div>
-          <div class="fleet-row">
-            <div class="fleet-row-top"><span>MEMORY</span><b id="fleetRamLive">—</b></div>
-            <div class="thin"><i id="fleetRamBar"></i></div>
-            <small id="fleetRamCapacity">等待节点上报</small>
-          </div>
-          <div class="fleet-row">
-            <div class="fleet-row-top"><span>DISK</span><b id="fleetDiskLive">—</b></div>
-            <div class="thin"><i id="fleetDiskBar"></i></div>
-            <small id="fleetDiskCapacity">等待节点上报</small>
-          </div>
+      <div class="hero-stats" aria-label="全站读数">
+        <div class="hero-stat">
+          <span><span class="zh">在线节点</span>ONLINE</span><b class="num" id="rOn">--</b>
+          <div class="hero-dots" id="rOnDots" aria-hidden="true"></div>
         </div>
-        <div class="watch-area">
-          <div class="console-heading">
-            <h2>待关注节点</h2>
-            <span id="watchCount">—</span>
-          </div>
-          <div class="watch-list" id="watchList"><div class="watch-empty">等待实时连接</div></div>
-          <button class="watch-all" id="watchAll" hidden>查看全部关注项 ↗</button>
+        <div class="hero-stat" id="rWatchCell">
+          <span><span class="zh">需关注</span>WATCH</span><b class="num" id="rWatch">--</b
+          ><em class="hero-stat-sub" id="rWatchSub">等待节点上报</em>
         </div>
+        <div class="hero-stat">
+          <span><span class="zh">实时吞吐</span>UP / DOWN</span><b class="num net" id="rNet">--</b>
+        </div>
+        <div class="hero-stat">
+          <span><span class="zh">累计传输</span>TRAFFIC</span><b class="num" id="rTraffic">--</b
+          ><em class="hero-stat-sub" id="rTrafficSub"></em>
+        </div>
+      </div>
+      <aside class="watch-strip" aria-label="待关注节点">
+        <h2>待关注</h2>
+        <div class="ws-list" id="watchList"><span class="ws-empty">等待实时连接</span></div>
+        <button type="button" class="ws-all" id="watchAll" hidden>查看全部 ↗</button>
       </aside>
       <div class="orbit" id="orbit">
         <div class="signal-scene" aria-hidden="true">
@@ -106,32 +91,7 @@
         <div class="phase" id="phase">SIGNAL · <b>LISTENING</b></div>
       </div>
     </div>
-    <div class="readouts">
-      <div class="ro">
-        <span><span class="zh">在线节点</span>ONLINE</span><b class="num" id="rOn">--</b>
-      </div>
-      <div class="ro">
-        <span><span class="zh" id="cpuLabel">平均负载</span><span id="cpuPeriod">CPU · LIVE</span></span
-        ><b class="num" id="rCpu">--</b>
-      </div>
-      <div class="ro">
-        <span><span class="zh">实时吞吐</span>UP / DOWN</span><b class="num net" id="rNet">--</b>
-      </div>
-      <div class="ro">
-        <span><span class="zh">累计传输</span>TRAFFIC</span><b class="num" id="rTraffic">--</b>
-      </div>
-    </div>
   </section>
-  <div class="station-status">
-    <span class="kicker" id="kicker"><i></i><span id="kickerTxt">等待实时连接</span></span
-    ><button class="attention-btn" id="attentionBtn" hidden></button>
-  </div>
-  <div class="signal-log card" id="signalLog" hidden>
-    <div class="sl-h">
-      <b class="zh">信号日志</b><span>SIGNAL LOG · 真实事件</span><a href="/duty" data-nav>值班室 ↗</a>
-    </div>
-    <ol id="signalList"></ol>
-  </div>
   <div class="notice card" id="notice" hidden></div>
 
   <div class="sec">
@@ -169,7 +129,8 @@
         <div class="pills view-switch" id="viewSeg" role="group" aria-label="节点视图">
           <button data-v="medium" class="on" aria-pressed="true" title="星阵 · 核心资源巡航">星阵</button
           ><button data-v="large" aria-pressed="false" title="星核 · 完整遥测">星核</button
-          ><button data-v="list" aria-pressed="false" title="回声 · 多目标拨测链路">回声</button>
+          ><button data-v="list" aria-pressed="false" title="回声 · 多目标拨测链路">回声</button
+          ><button data-v="probe" aria-pressed="false" title="探针 · 紧凑全要素（1.3 风格）">探针</button>
         </div>
       </div>
     </div>

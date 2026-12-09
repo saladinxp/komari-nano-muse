@@ -12,6 +12,7 @@ import {
   moneyParts,
   priceMoney,
   projectRenewals,
+  remainingFormula,
   renewalCalendar,
   sortRows,
   summarize,
@@ -82,6 +83,14 @@ function tiles(s: LedgerSummary, now: Date): string {
         : '没有可推算的续费',
     ) +
     tile(
+      '剩余价值',
+      esc(moneyParts(s.remaining)[0] || '—'),
+      s.remainingNodes
+        ? `${s.remainingNodes} 台 · 价格 × 剩余天数 ÷ 周期天数 · 各币种分开`
+        : '需要价格、周期和未过期的到期日',
+      esc(moneyParts(s.remaining).slice(1).join(' · ')),
+    ) +
+    tile(
       '30 天内续费',
       `${s.soon.nodes}<small>台</small>`,
       soonSub.join(' · '),
@@ -128,6 +137,11 @@ function drawCalendar(width: number) {
   const nextIdx = values.findIndex(v => v > 0),
     highIdx = values.indexOf(max)
   const font = `10.5px ${getComputedStyle(document.documentElement).getPropertyValue('--fc') || 'sans-serif'}`
+  /* 2.1.2-beta.12: names under the bars only when every one of them fits its slot; otherwise
+     every month shows a count (「2 台」) and the names stay in the tooltip, instead of a row of
+     「San Jose 0…」 cut-offs */
+  const whos = buckets.map(b => namesOf(b.items.filter(r => r.currency === cur))),
+    namesFit = whos.every(w => !w || textWidth(w, font) <= slot - 6)
   const n = (v: number) => v.toFixed(1)
   let s = `<svg class="cal-svg" viewBox="0 0 ${n(width)} ${H}" width="${n(width)}" height="${H}" role="group" aria-label="未来 ${months} 个月续费金额（${esc(cur)}）"><line class="cal-axis" x1="0" x2="${n(width)}" y1="${axis + 0.5}" y2="${axis + 0.5}"/>`
   buckets.forEach((b, i) => {
@@ -142,7 +156,7 @@ function drawCalendar(width: number) {
     if (v > 0 && (i === nextIdx || i === highIdx))
       s += `<text class="cal-value" x="${n(cx)}" y="${n(axis - h - 7)}" text-anchor="middle">${esc(priceMoney(cur, v))}</text>`
     s += `<text class="cal-month" x="${n(cx)}" y="${axis + 17}" text-anchor="middle">${b.month}月</text>`
-    const who = namesOf(items)
+    const who = namesFit ? whos[i] : items.length ? items.length + ' 台' : ''
     if (who)
       s += `<text class="cal-who" x="${n(cx)}" y="${axis + 32}" text-anchor="middle">${esc(fit(who, slot - 6, font))}</text>`
     if (i === 0 || b.month === 1)
@@ -228,12 +242,12 @@ function usedCell(r: LedgerRow): string {
   return `<span class="ledger-used is-${r.state}"><i style="width:${pct}%"></i></span><small>${r.state === 'expired' ? '已过期' : `本周期已用 ${pct}%`}</small>`
 }
 function table(rows: LedgerRow[]): string {
-  const head = ['节点', '周期 · 价格', '月均', '到期', '本周期', '每核月均']
+  const head = ['节点', '周期 · 价格', '月均', '到期', '本周期', '剩余价值', '每核月均', '']
   return `<table class="tbl ledger-tbl"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows
     .map(r => {
       const on = S.online.has(r.node.uuid),
         href = '/detail/' + encodeURIComponent(r.node.uuid)
-      return `<tr class="${r.state === 'expired' ? 'is-expired' : r.state === 'soon' ? 'is-soon' : ''}" data-href="${href}"><td class="nm" data-l="节点"><span class="dot${on ? '' : ' off'}"></span><a href="${href}" data-nav>${esc(r.node.name)}</a><span class="ledger-code">${esc(r.code)}</span></td><td data-l="周期 · 价格">${cyclePrice(r)}</td><td data-l="月均">${r.monthly != null ? esc(money(r.currency, r.monthly)) : '<span class="ledger-muted">—</span>'}</td><td class="ledger-exp" data-l="到期">${expiryCell(r)}</td><td class="ledger-cycle" data-l="本周期">${usedCell(r)}</td><td data-l="每核月均">${r.perCore != null ? `${esc(money(r.currency, r.perCore))}<span class="ledger-unit"> / 核 · 月</span>` : '<span class="ledger-muted">—</span>'}</td></tr>`
+      return `<tr class="${r.state === 'expired' ? 'is-expired' : r.state === 'soon' ? 'is-soon' : ''}" data-href="${href}"><td class="nm"><span class="dot${on ? '' : ' off'}"></span><a href="${href}" data-nav>${esc(r.node.name)}</a><span class="ledger-code">${esc(r.code)}</span></td><td class="ledger-price">${cyclePrice(r)}</td><td class="ledger-month${r.monthly == null ? ' none' : ''}">${r.monthly != null ? esc(money(r.currency, r.monthly)) : '<span class="ledger-muted">—</span>'}</td><td class="ledger-exp">${expiryCell(r)}</td><td class="ledger-cycle">${usedCell(r)}</td><td class="ledger-rv">${r.remaining ? `<span title="${esc(remainingFormula(r.remaining))}">${esc(money(r.currency, r.remaining.amount))}</span><small>${r.remaining.days} / ${r.remaining.cycleDays} 天</small>` : '<span class="ledger-muted">—</span>'}</td><td class="ledger-core">${r.perCore != null ? `${esc(money(r.currency, r.perCore))}<span class="ledger-unit"> / 核 · 月</span>` : '<span class="ledger-muted">—</span>'}</td><td class="ledger-act"><button class="ledger-poster" type="button" data-poster="${esc(r.node.uuid)}" aria-label="${esc(r.node.name)} 的估算海报" title="剩余价值估算海报">海报</button></td></tr>`
     })
     .join('')}</tbody></table>`
 }

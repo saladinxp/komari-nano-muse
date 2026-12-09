@@ -149,7 +149,7 @@
   border-top: 2px solid var(--cyan);
 }
 .sm-key-line.q-unstable {
-  border-top-color: var(--amber);
+  border-top-color: var(--amber-fill);
 }
 .sm-key-line.q-lost {
   border-top-color: var(--coral);
@@ -198,7 +198,7 @@
   opacity: 0.85;
 }
 .sm-arc.q-unstable {
-  stroke: var(--amber);
+  stroke: var(--amber-fill);
 }
 .sm-arc.q-lost {
   stroke: var(--coral);
@@ -302,74 +302,166 @@
   font-family: var(--fm);
   color: var(--ink2);
 }
-.sm-sec,
 .ledger-sec {
   margin-top: 32px;
 }
-.sm-regions {
+/* 2.1.2-beta.15 · the map with the region list beside it. The list was a grid of cards under the
+   map (twelve cards, most with one node); now one row per region in a panel that is exactly as
+   tall as the map from 1101 px and scrolls past that, and a plain list under the map below it. */
+.sm-row {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: var(--fleet-gap, 16px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+.sm-row > .sm-panel {
+  margin-top: 0;
+  min-width: 0;
+}
+.sm-side {
+  min-width: 0;
+}
+.sm-side-h {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 18px 10px;
+  border-bottom: 1px solid var(--line2);
+}
+.sm-side-h h2 {
+  font-family: var(--fc);
+  font-size: 15px;
+  font-weight: 600;
+}
+.sm-side-h h2 em {
+  margin-left: 8px;
+  font: normal 11px var(--fm);
+  color: var(--blue);
+}
+.sm-side-h span {
+  font-family: var(--fc);
+  font-size: 11.5px;
+  color: var(--ink3);
 }
 .sm-region {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 18px 14px;
-  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 12px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line2);
+}
+.sm-region:last-child {
+  border-bottom: 0;
 }
 .sm-region-head {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 .sm-region-head b {
   font-family: var(--fc);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .sm-region-head em {
-  margin-left: auto;
   font-style: normal;
   font-family: var(--fm);
   font-size: 10.5px;
   color: var(--ink3);
+  white-space: nowrap;
 }
 .sm-region ul {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
+  min-width: 0;
   list-style: none;
-  margin: 10px 0 12px;
+}
+.sm-region li {
+  min-width: 0;
 }
 .sm-region li a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
   font-size: 12.5px;
 }
 .sm-region li a:hover {
   color: var(--blue);
 }
 .sm-region li .dot {
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: 0;
 }
 .sm-region-foot {
+  grid-column: 2;
+  grid-row: 1;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: auto;
-  padding-top: 10px;
-  border-top: 1px solid var(--line2);
-  font-family: var(--fc);
+  font-family: var(--fm);
   font-size: 11.5px;
-  color: var(--ink3);
+  color: var(--ink);
 }
 .sm-region-foot b {
-  font-family: var(--fm);
   font-weight: 500;
-  color: var(--ink);
+}
+/* one node: 「DE 德国 · Frankfurt 11 … ↓ 6.9 MB/s」 on a single line; its dot already says on or off */
+.sm-region.one {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.sm-region.one .sm-region-head em {
+  display: none;
+}
+.sm-region.one ul {
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: nowrap;
+}
+/* fitRegions() takes .one off again where this would cut the name */
+.sm-region.one li a {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sm-region.one li .dot {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: 2px;
+}
+.sm-region.one .sm-region-foot {
+  grid-column: 3;
+}
+.sm-side .sm-empty {
+  padding: 18px;
+}
+@media (min-width: 1101px) {
+  .sm-row {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 25vw, 400px);
+    align-items: stretch;
+  }
+  /* the list has no height of its own (flex-basis 0), so the row is as tall as the map; when
+     the map has nothing to place the panel still shows a few rows */
+  .sm-side {
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+  }
+  .sm-regions {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
 }
 .sm-q {
   width: 16px;
@@ -380,7 +472,7 @@
   border-top-color: var(--cyan);
 }
 .sm-q.q-unstable {
-  border-top-color: var(--amber);
+  border-top-color: var(--amber-fill);
 }
 .sm-q.q-lost {
   border-top-color: var(--coral);
@@ -565,7 +657,7 @@
   color: var(--coral);
 }
 .ledger-tbl tbody tr.is-soon td:first-child {
-  box-shadow: inset 3px 0 0 var(--amber);
+  box-shadow: inset 3px 0 0 var(--amber-fill);
 }
 .ledger-tbl tbody tr.is-expired td:first-child {
   box-shadow: inset 3px 0 0 var(--coral);
@@ -582,7 +674,7 @@
   background: var(--blue);
 }
 .ledger-used.is-soon i {
-  background: var(--amber);
+  background: var(--amber-fill);
 }
 .ledger-used.is-expired i {
   background: var(--coral);
@@ -616,12 +708,12 @@
   }
 }
 @media (max-width: 720px) {
-  /* Rows become cards: nothing scrolls sideways inside a frame. */
+  /* 2.1.2-beta.13: one compact row per node instead of a card with seven labelled fields —
+     name · days left, cycle and price · monthly, and a hairline of the cycle used along the
+     bottom. Remaining value, per-core price and the poster are on the node's detail page
+     (tap the row). Nothing scrolls sideways. */
   .ledger-table {
     overflow: visible;
-    border: 0;
-    background: none;
-    box-shadow: none;
   }
   .ledger-tbl,
   .ledger-tbl tbody {
@@ -632,18 +724,13 @@
   }
   .ledger-tbl tbody tr {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 14px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-    border: 1px solid var(--line);
-    background: var(--surface-gradient, var(--paper));
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 12px;
+    padding: 10px 14px 0;
+    border-bottom: 1px solid var(--line2);
   }
-  .ledger-tbl tbody tr.is-soon {
-    border-left: 3px solid var(--amber);
-  }
-  .ledger-tbl tbody tr.is-expired {
-    border-left: 3px solid var(--coral);
+  .ledger-tbl tbody tr:last-child {
+    border-bottom: 0;
   }
   .ledger-tbl tbody tr.is-soon td:first-child,
   .ledger-tbl tbody tr.is-expired td:first-child {
@@ -651,30 +738,66 @@
   }
   .ledger-tbl td {
     display: block;
+    min-width: 0;
     padding: 0;
     border: 0;
-    white-space: normal;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .ledger-tbl td::before {
-    content: attr(data-l);
-    display: block;
-    margin-bottom: 2px;
-    font-family: var(--fc);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    color: var(--ink4);
   }
   .ledger-tbl td.nm {
-    grid-column: 1 / -1;
+    grid-column: 1;
+    grid-row: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 13px;
   }
-  .ledger-tbl td.nm::before {
+  .ledger-tbl td.ledger-exp {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    text-align: right;
+  }
+  /* the date itself and 自动 / 手动续费 stay on the wide table and the detail page */
+  .ledger-tbl td.ledger-exp > span,
+  .ledger-tbl td.ledger-exp .ledger-auto {
+    display: none;
+  }
+  .ledger-tbl td.ledger-exp small {
+    margin: 0;
+    font-size: 11px;
+  }
+  .ledger-tbl td.ledger-price {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 11px;
+    color: var(--ink3);
+  }
+  .ledger-tbl td.ledger-month {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+    font-size: 11px;
+  }
+  .ledger-tbl td.ledger-month:not(.none)::after {
+    content: ' / 月';
+    color: var(--ink3);
+  }
+  .ledger-tbl td.ledger-cycle {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 7px -14px 0;
+  }
+  .ledger-tbl td.ledger-cycle small,
+  .ledger-tbl td.ledger-cycle .ledger-muted {
     display: none;
   }
   .ledger-used {
     width: 100%;
-    max-width: 140px;
+    height: 2px;
+    background: transparent;
+  }
+  .ledger-tbl td.ledger-rv,
+  .ledger-tbl td.ledger-core,
+  .ledger-tbl td.ledger-act {
+    display: none;
   }
 }
 @media (max-width: 520px) {

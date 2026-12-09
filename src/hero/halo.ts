@@ -41,7 +41,7 @@ function rOrbit() {
         : v >= hi
           ? 'var(--coral)'
           : v >= hi * 0.75
-            ? 'var(--amber)'
+            ? 'var(--amber-fill)'
             : 'url(#gBlue)'
       w += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" opacity="${ok ? (0.45 + f * 0.55).toFixed(2) : 1}"/>`
     })

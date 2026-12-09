@@ -1,0 +1,323 @@
+/* ── 2.1.2-beta.15 · page layouts ──
+   The pages behind the home page, tidied the way the home head was: fewer half-empty lines and,
+   on wide screens, blocks side by side instead of one long column.
+   - 节点详情: name, region, tags and 估算海报 on one line; the status strip in two even rows; a
+     mini curve in each readout cell; four readouts 2 × 2 on phones.
+   - 星图: the map and the region list side by side, regions as rows.
+   - 流量: 吞吐趋势 beside 最近 24 小时 on wide screens; a 节点明细 heading with the filters.
+   - 值班室: on wide screens the log fills the column under the roster, the 图鉴 is one row.
+   - Section headings (详情 / 账本 / 链路): title left, controls right on one line from 1101 px. */
+
+/* ── section headings: one line ──
+   Up to 1500 px the controls took a line of their own under the title (06-fluid.css). The home
+   page got its own rule in beta.14. 详情 and 账本 have a fixed handful of controls, which always
+   fit beside the title from 1101 px. */
+@media (min-width: 1101px) {
+  #pg-detail .sec-h,
+  #pg-billing .sec-h {
+    flex-wrap: nowrap;
+  }
+  #pg-detail .sec-t,
+  #pg-billing .sec-t {
+    flex: none;
+  }
+  #pg-detail .sec-ctl,
+  #pg-billing .sec-ctl {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+  /* 链路 has one pill per probe target, as many as the owner set up. The controls keep their
+     natural width: beside the title when that fits on the line, otherwise on their own lines
+     under it as before (a lone item on a wrapped line starts at the left). */
+  #pg-stability .sec-h {
+    justify-content: space-between;
+  }
+  #pg-stability .sec-ctl {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+  }
+}
+
+/* ── 节点详情 ── */
+@media (min-width: 1101px) {
+  /* the hidden art still kept its column gap, which stopped the tags short of the right edge */
+  #pg-detail .ph {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 0 2px;
+  }
+  /* name · region on the left, tags and 估算海报 on the right. The region's auto margin pushes
+     the tags right while they share the line; when a long name leaves no room they wrap to a
+     second line and start at the left. */
+  #pg-detail .ph .det-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 18px;
+    margin-top: 10px;
+  }
+  #pg-detail .ph .det-head h1 {
+    min-width: 0;
+    margin: 0;
+    font-size: clamp(32px, 2.8vw, 40px);
+    line-height: 1.1;
+  }
+  #pg-detail .ph .det-head .sub {
+    margin: 0 auto 0 0;
+  }
+  #pg-detail .ph .det-head .det-line {
+    align-self: center;
+    margin: 0;
+  }
+}
+/* the status strip: two even rows */
+@media (min-width: 1280px) {
+  #pg-detail #detSpec {
+    grid-template-columns: repeat(var(--spec-cols, 5), minmax(0, 1fr));
+    margin-top: 14px;
+  }
+  #pg-detail #detSpec > div:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+}
+
+/* mini curves in the readout cells */
+.dg-spark {
+  position: relative;
+  display: block;
+  flex: 1 1 0;
+  min-height: 30px;
+}
+.dg-spark:empty {
+  background: linear-gradient(90deg, var(--line2) 50%, transparent 0) left bottom / 4px 1px repeat-x;
+}
+.dg-spark svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dg-spark .l {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.dg-spark .a {
+  fill: currentColor;
+  fill-opacity: 0.1;
+}
+.dg-spark .cpu,
+.dg-spark .up {
+  color: var(--blue);
+}
+.dg-spark .ram,
+.dg-spark .dn {
+  color: var(--cyan);
+}
+.dg-spark .disk {
+  color: var(--disk);
+}
+/* where the cells are only as tall as their content the curve gets a fixed band */
+@media (max-width: 1100px) {
+  .dg-spark {
+    flex: none;
+    height: 34px;
+  }
+}
+[data-home-scene='off'] .dg-spark {
+  flex: none;
+  height: 34px;
+}
+
+/* 流量与配额: the quota bar runs the width of the panel like the figures above it */
+#pg-detail #detTraffic > .node-usage {
+  max-width: none;
+}
+
+/* phones: the four readouts two by two (they were a column of four, 450 px tall) */
+@media (max-width: 520px) {
+  #pg-detail .home-row .dg {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  #pg-detail .home-row .dg > .dg-cell {
+    gap: 8px;
+    padding: 12px 14px;
+  }
+  /* the detail under the label, not beside it: 「512.0 GB / 1000 GB」 does not fit beside 磁盘 */
+  #pg-detail .dg-h {
+    display: grid;
+    gap: 2px;
+    justify-content: stretch;
+  }
+  #pg-detail .dg .dg-h .s {
+    overflow: hidden;
+    text-align: left;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .dg-spark {
+    height: 28px;
+  }
+}
+/* 320 px: 「0.96 / 0.72 / 0.60」 and 「2027-01-22 · 45 天」 ended in an ellipsis in the two-up strip */
+@media (max-width: 360px) {
+  #detSpec b {
+    font-size: 10.5px;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ── 流量 ──
+   The node table gets a heading, with the search and the two selects at its right like 节点阵列 on
+   the home page. On phones the filters keep their own full-width line and the heading is only
+   read out, so the page is no taller than before. */
+.traffic-sec {
+  margin-top: 0;
+}
+.traffic-sec .sec-h {
+  display: block;
+  margin: 0;
+}
+.traffic-sec .sec-t {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 681px) {
+  .traffic-sec {
+    margin-top: 28px;
+  }
+  .traffic-sec .sec-h {
+    display: flex;
+    flex-wrap: nowrap;
+    margin-bottom: 14px;
+  }
+  .traffic-sec .sec-t {
+    position: static;
+    flex: none;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+  .traffic-sec .traffic-toolbar {
+    flex: 1 1 0;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    min-width: 0;
+    margin: 0;
+  }
+  .traffic-sec .traffic-toolbar input {
+    flex: 0 1 300px;
+    min-width: 120px;
+  }
+  .traffic-sec .usage-note {
+    margin: 0 0 10px;
+  }
+}
+/* wide screens: the trend beside the 24-hour lists, the table a screen higher. Halves when there
+   is room; under about 1990 px the lists keep 920 px so their three columns stay on one line each. */
+@media (min-width: 1700px) {
+  .traffic-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(920px, 1fr);
+    gap: 16px;
+    align-items: stretch;
+    margin-top: 24px;
+  }
+  .traffic-row > .traffic-panel {
+    margin: 0;
+  }
+  .traffic-row > .traffic-history {
+    display: flex;
+    flex-direction: column;
+  }
+  /* as tall as the lists beside it, never lower than it was */
+  .traffic-row > .traffic-history .cv {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 260px;
+  }
+  .traffic-row .day-col {
+    padding-inline: 16px;
+  }
+  .traffic-row .day-col:first-child {
+    padding-left: 0;
+  }
+  .traffic-row .day-col:last-child {
+    padding-right: 0;
+  }
+}
+
+/* ── 值班室 ──
+   From 1900 px the room is tall enough to leave a real gap under the roster (about 330 px at
+   1920, 430 px at 2048), while the log sat a screen lower beside a half-empty 图鉴. The four
+   blocks go on one grid: the log takes that gap and ends level with the room, the 图鉴 becomes a
+   single row underneath. Narrower than that the gap is under 320 px (170 px at 1700), so the
+   layout stays as it was. */
+@media (min-width: 1900px) {
+  .duty-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 400px);
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+    gap: var(--fleet-gap, 18px);
+  }
+  .duty-main,
+  .duty-lower {
+    display: contents;
+  }
+  .duty-stage {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+  }
+  .duty-side {
+    grid-area: 1 / 2;
+  }
+  /* The list takes what is left of the room's height and scrolls inside: a flex item with a zero
+     basis adds nothing to the row, so the row is sized by the room, not by the log. */
+  .duty-panel-log {
+    grid-area: 2 / 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .duty-panel-log .duty-log {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* a 400 px column: time and kind on one line, the sentence on its own line below, instead of
+     a sentence squeezed into what is left beside them */
+  .duty-panel-log .duty-log button {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 3px 10px;
+  }
+  .duty-panel-log .dl-text {
+    grid-column: 1 / -1;
+  }
+  .duty-panel-book {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+  .duty-book {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  /* the roster's share of the column, less the 240 px kept for the log and the gap above it */
+  .duty-roster {
+    max-height: max(420px, calc(60vw - 580px));
+  }
+}

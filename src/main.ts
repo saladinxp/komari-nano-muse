@@ -3,19 +3,20 @@ import { mountViews } from './views/mount'
 import { bindStability } from './pages/stability'
 import { bindTraffic, loadTrafficHistory } from './pages/traffic'
 import { bindBilling } from './pages/billing'
+import { bindPoster } from './pages/poster'
 import { bindMap } from './pages/worldmap'
 import { bindNodeList } from './nodes/list'
 import { loadNodeTelemetry } from './nodes/telemetry'
 import { loadMe, loadNodes, loadPublic } from './api/client'
 import { connect } from './api/live'
 import { loadFleet, orbitInit } from './hero/halo'
+import { bindWatch } from './hero/watch-strip'
 import { applySettings } from './hero/settings'
 import { rSummary } from './hero/summary'
 import { bindEcho, loadEcho } from './nodes/echo'
 import { bindDetail, rDetCharts } from './pages/detail'
 import { bindDuty } from './pages/duty'
 import { bindHome } from './pages/home'
-import { bindSignalLog } from './hero/signal'
 import { bindRouter, route } from './router'
 import { S } from './state'
 import { phArt } from './ui/ambient'
@@ -28,11 +29,12 @@ import { bindPreferences, setMode } from './ui/preferences'
   bindRouter()
   bindEcho()
   bindNodeList()
+  bindWatch()
   bindDetail()
   bindDuty()
   bindHome()
-  bindSignalLog()
   bindBilling()
+  bindPoster()
   bindMap()
   bindStability()
   bindTraffic()

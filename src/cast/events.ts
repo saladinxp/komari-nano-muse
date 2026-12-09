@@ -37,20 +37,6 @@ export const MOMENTS: Record<MomentKind, Moment> = {
   century: { title: '入职一百天', hint: '连续运行满 100 天', line: '入职一百天啦！' },
 }
 
-/** Short tag and tone for the home page signal log. */
-export const SIGNAL_TAG: Record<MomentKind, [string, 'bad' | 'warn' | 'good' | 'info']> = {
-  offline: ['离线', 'bad'],
-  recover: ['恢复', 'good'],
-  reboot: ['重启', 'info'],
-  spike: ['高负载', 'warn'],
-  call: ['持续高负载', 'bad'],
-  idle: ['空闲', 'info'],
-  loss: ['丢包', 'warn'],
-  traffic: ['流量', 'warn'],
-  expiry: ['到期', 'warn'],
-  century: ['里程碑', 'good'],
-}
-
 export interface DutyEvent {
   id: number
   at: number
@@ -58,8 +44,6 @@ export interface DutyEvent {
   uuid: string
   /** Log text in the duty-room voice. */
   text: string
-  /** The same event in the observatory's plain voice (home page signal log). */
-  plain: string
   /** True when the condition already held the first time this page saw the node. */
   initial: boolean
 }
@@ -94,12 +78,11 @@ const last = new Map<string, number>()
 /* State-type moments (expiry, traffic, century) are announced once per page load. */
 const announced = new Set<string>()
 
-/** `say` is [duty-room voice, observatory voice]. */
-function emit(n: KomariNode, kind: MomentKind, say: [string, string], initial = false, now = Date.now()) {
+function emit(n: KomariNode, kind: MomentKind, say: string, initial = false, now = Date.now()) {
   const key = n.uuid + ':' + kind
   if (now - (last.get(key) ?? -Infinity) < COOLDOWN) return
   last.set(key, now)
-  const e: DutyEvent = { id: ++seq, at: now, kind, uuid: n.uuid, text: say[0], plain: say[1], initial }
+  const e: DutyEvent = { id: ++seq, at: now, kind, uuid: n.uuid, text: say, initial }
   log.unshift(e)
   if (log.length > LOG_MAX) log.length = LOG_MAX
   const f = found[kind]
@@ -129,72 +112,44 @@ export function observe(now = Date.now()): void {
     const who = characterOf(n.uuid).name,
       first = was == null
     if (!online) {
-      if (first)
-        emit(n, 'offline', [`${n.name} 离线中，${who}趴在桌上睡着了。`, `${n.name} 信号中断`], true, now)
-      else if (was)
-        emit(n, 'offline', [`${n.name} 掉线了，${who}趴在桌上睡着了。`, `${n.name} 失去信号`], false, now)
+      if (first) emit(n, 'offline', `${n.name} 离线中，${who}趴在桌上睡着了。`, true, now)
+      else if (was) emit(n, 'offline', `${n.name} 掉线了，${who}趴在桌上睡着了。`, false, now)
       return
     }
     if (was === false) {
       if (m.uptime > 0 && m.uptime < 600)
-        emit(
-          n,
-          'reboot',
-          [`${n.name} 重启后回来了，运行时长从头算起。`, `${n.name} 重启后恢复信号`],
-          false,
-          now,
-        )
-      else
-        emit(n, 'recover', [`${n.name} 恢复在线，${who}揉揉眼睛回到工位。`, `${n.name} 信号恢复`], false, now)
+        emit(n, 'reboot', `${n.name} 重启后回来了，运行时长从头算起。`, false, now)
+      else emit(n, 'recover', `${n.name} 恢复在线，${who}揉揉眼睛回到工位。`, false, now)
     } else if (was && wasUptime > 600 && m.uptime > 0 && m.uptime + 120 < wasUptime)
-      emit(
-        n,
-        'reboot',
-        [`${n.name} 刚刚重启，运行时长从头算起。`, `${n.name} 已重启，运行时长归零`],
-        false,
-        now,
-      )
+      emit(n, 'reboot', `${n.name} 刚刚重启，运行时长从头算起。`, false, now)
     if ((mood === 'alert' || mood === 'call') && !(wasMood === 'alert' || wasMood === 'call'))
       emit(
         n,
         'spike',
-        [
-          `${n.name} CPU ${first ? '正处在' : '冲到'} ${pct(m.cpu)}，${who}开始冒汗。`,
-          `${n.name} CPU ${first ? '处于' : '升至'} ${pct(m.cpu)}`,
-        ],
+        `${n.name} CPU ${first ? '正处在' : '冲到'} ${pct(m.cpu)}，${who}开始冒汗。`,
         first,
         now,
       )
     if (mood === 'call' && wasMood !== 'call')
-      emit(n, 'call', [`${n.name} 持续高负载，领导打来电话。`, `${n.name} 高负载持续超过 1 分钟`], false, now)
+      emit(n, 'call', `${n.name} 持续高负载，领导打来电话。`, false, now)
     if (mood === 'idle' && wasMood !== 'idle')
-      emit(
-        n,
-        'idle',
-        [`${n.name} 空闲超过 10 分钟，${who}溜去摸鱼了。`, `${n.name} 空闲超过 10 分钟`],
-        false,
-        now,
-      )
-    once(n, 'century', m.uptime >= 100 * DAY, () => [
-      `${n.name} 已连续运行 ${Math.floor(m.uptime / DAY)} 天，入职满一百天！`,
-      `${n.name} 连续运行 ${Math.floor(m.uptime / DAY)} 天`,
-    ])
+      emit(n, 'idle', `${n.name} 空闲超过 10 分钟，${who}溜去摸鱼了。`, false, now)
+    once(
+      n,
+      'century',
+      m.uptime >= 100 * DAY,
+      () => `${n.name} 已连续运行 ${Math.floor(m.uptime / DAY)} 天，入职满一百天！`,
+    )
     if (n.traffic_limit > 0) {
       const used = (trafficUsed(n, m) / n.traffic_limit) * 100
-      once(n, 'traffic', used >= 90, () => [
-        `${n.name} 流量已用 ${pct(used)}，月底要省着点。`,
-        `${n.name} 流量配额已用 ${pct(used)}`,
-      ])
+      once(n, 'traffic', used >= 90, () => `${n.name} 流量已用 ${pct(used)}，月底要省着点。`)
     }
     const dl = daysLeft(n.expired_at)
-    once(n, 'expiry', dl != null && dl >= 0 && dl <= 7, () => [
-      `${n.name} 还有 ${dl} 天到期，该交房租了。`,
-      `${n.name} ${dl} 天后到期`,
-    ])
+    once(n, 'expiry', dl != null && dl >= 0 && dl <= 7, () => `${n.name} 还有 ${dl} 天到期，该交房租了。`)
   })
 }
 
-function once(n: KomariNode, kind: MomentKind, when: boolean, say: () => [string, string]) {
+function once(n: KomariNode, kind: MomentKind, when: boolean, say: () => string) {
   const key = n.uuid + ':' + kind
   if (!when || announced.has(key)) return
   announced.add(key)
@@ -238,10 +193,7 @@ export async function checkLoss(now = Date.now()): Promise<void> {
       emit(
         n,
         'loss',
-        [
-          `${n.name} 拨测丢包 ${pct(loss)}，${characterOf(n.uuid).name}拍了拍路由器。`,
-          `${n.name} 拨测丢包 ${pct(loss)}`,
-        ],
+        `${n.name} 拨测丢包 ${pct(loss)}，${characterOf(n.uuid).name}拍了拍路由器。`,
         false,
         now,
       )

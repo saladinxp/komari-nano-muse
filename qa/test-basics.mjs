@@ -173,3 +173,52 @@ assert.equal(
   fields.filter(f => f.key).length,
   'no duplicate setting keys',
 )
+
+// 2.1.2-beta.7: data-first head. The four readouts are their own block in the hero grid, after
+// the site name (no strip under the hero), and the new portrait cutouts keep the old frame, so
+// the page, the halo and the poster crop still fit
+const dash = fs.readFileSync('src/views/dashboard.html', 'utf8'),
+  stats = dash.slice(dash.indexOf('<div class="hero-stats"'), dash.indexOf('<aside class="watch-strip"'))
+assert.ok(
+  dash.indexOf('<div class="hero-stats"') > dash.indexOf('id="heroSub"'),
+  'readouts after the site name',
+)
+assert.ok(!stats.includes('telemetry'), 'readouts are not inside the intro column')
+for (const id of ['rOn', 'rOnDots', 'rWatch', 'rWatchCell', 'rWatchSub', 'rNet', 'rTraffic', 'rTrafficSub']) {
+  assert.equal(dash.split(`id="${id}"`).length - 1, 1, `#${id} once`)
+  assert.ok(stats.includes(`id="${id}"`), `#${id} in the readouts block`)
+}
+assert.ok(!dash.includes('class="readouts"'), 'no separate readouts strip')
+// 2.1.2-beta.10: the fleet-wide sums are gone (平均负载, 资源概览).
+// 2.1.2-beta.14: so are the node ranking, the sync line, the home signal log, the quote and the
+// two buttons; 待关注 is one line (names and 「查看全部」) between the readouts and the portrait
+for (const gone of [
+  'rCpu',
+  'cpuLabel',
+  'fleetCpuLive',
+  'fleetRamLive',
+  'fleetDiskLive',
+  'overviewState',
+  'rankList',
+  'rankTabs',
+  'kicker',
+  'attentionBtn',
+  'signalLog',
+  'signalList',
+  'heroQuote',
+  'exploreBtn',
+])
+  assert.ok(!dash.includes(`id="${gone}"`), `#${gone} removed`)
+const strip = dash.slice(dash.indexOf('<aside class="watch-strip"'), dash.indexOf('</aside>'))
+assert.ok(strip.indexOf('id="watchList"') > 0, 'the watch list in the strip')
+assert.ok(strip.indexOf('id="watchList"') < strip.indexOf('id="watchAll"'), '「查看全部」 after the names')
+assert.ok(dash.indexOf('</aside>') < dash.indexOf('id="orbit"'), 'the strip before the portrait')
+for (const f of ['public/char-awake-cutout.webp', 'public/char-sleep-cutout.webp']) {
+  const b = fs.readFileSync(f)
+  assert.equal(b.toString('ascii', 8, 16), 'WEBPVP8X', f + ' is an extended WebP')
+  assert.ok(b[20] & 0x10, f + ' has alpha')
+  assert.deepEqual([1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)], [1532, 1027], f + ' keeps the frame')
+}
+console.log(
+  'Home head: readouts block after the site name, 需关注 in place of 平均负载, 待关注 as one strip, no ranking / sync line / signal log; both portrait cutouts keep the 1532 × 1027 frame.',
+)

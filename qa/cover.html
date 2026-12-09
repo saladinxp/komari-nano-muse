@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>NanoMuse cover</title>
+    <!-- The theme cover, 1600×900 (Komari's theme dialog crops the cover to about 16:9). qa/cover.mjs
+         opens this page, puts two screenshots of the real UI into #shotDuty and #shotCard, and saves it
+         as preview.jpg. The colours and fonts are the light theme's. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300&family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @font-face {
+        font-family: 'NanoMuse Title';
+        font-weight: 600;
+        src: url('../public/nanomuse-title.woff') format('woff');
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --ink: #312947;
+        --ink2: #4c5d70;
+        --violet: #7755bf;
+        --ice: #48acc5;
+        --cyan: #1a919d;
+        --fd: 'Sora', 'Noto Sans SC', sans-serif;
+        --fm: 'JetBrains Mono', 'Noto Sans SC', monospace;
+        --fc: 'Noto Sans SC', 'Sora', sans-serif;
+        --ft: 'NanoMuse Title', 'Noto Serif SC', serif;
+      }
+      html,
+      body {
+        width: 1600px;
+        height: 900px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        font-family: var(--fc);
+        background: #f5f4fd;
+      }
+      .bg,
+      .grid,
+      .glow {
+        position: absolute;
+        inset: 0;
+      }
+      .bg {
+        background:
+          radial-gradient(900px 620px at 8% 0%, rgba(138, 122, 240, 0.2), transparent 62%),
+          radial-gradient(900px 700px at 100% 100%, rgba(72, 172, 197, 0.22), transparent 60%),
+          linear-gradient(118deg, #f7f4ff 0%, #f3f6fd 46%, #e9f6fa 100%);
+      }
+      .grid {
+        background-image:
+          linear-gradient(rgba(70, 80, 140, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(70, 80, 140, 0.045) 1px, transparent 1px);
+        background-size: 50px 50px;
+        mask-image: linear-gradient(180deg, #000, transparent 85%);
+      }
+      /* a white glow behind the character, so she stands clear of the grid */
+      .glow {
+        background: radial-gradient(
+          620px 620px at 76% 48%,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 255, 255, 0) 70%
+        );
+      }
+      .halo {
+        position: absolute;
+        left: 836px;
+        top: 34px;
+        width: 760px;
+        height: 760px;
+      }
+      .char {
+        position: absolute;
+        right: -150px;
+        top: 10px;
+        height: 1010px;
+        filter: drop-shadow(0 30px 40px rgba(60, 50, 120, 0.18));
+      }
+      .title {
+        position: absolute;
+        left: 92px;
+        top: 78px;
+        width: 700px;
+      }
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+        font: 500 12px var(--fm);
+        letter-spacing: 0.22em;
+        color: var(--cyan);
+      }
+      .kicker img {
+        width: 34px;
+        height: 34px;
+        margin-right: 2px;
+      }
+      h1 {
+        font: 600 124px/1.05 var(--ft);
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+        color: var(--ink);
+        transform: skewX(-7deg);
+        transform-origin: left bottom;
+      }
+      .latin {
+        margin-top: 20px;
+        font: 300 44px/1 var(--fd);
+        letter-spacing: -0.01em;
+        color: var(--violet);
+      }
+      .latin b {
+        font-weight: 300;
+        color: var(--ink);
+      }
+      .line {
+        margin-top: 30px;
+        font: 400 25px/1.5 var(--fc);
+        letter-spacing: 0.12em;
+        color: var(--ink2);
+      }
+      /* the two screenshots share one height, so their bottoms line up whatever their proportions */
+      .shots {
+        position: absolute;
+        left: 92px;
+        top: 512px;
+        display: flex;
+        gap: 22px;
+      }
+      .shot {
+        position: relative;
+        overflow: hidden;
+        background: #fff;
+        border: 1px solid #d5dbec;
+        box-shadow:
+          0 30px 60px -30px rgba(49, 41, 110, 0.45),
+          0 10px 24px -16px rgba(49, 41, 110, 0.25);
+      }
+      .shot img {
+        display: block;
+        height: 355px;
+      }
+      .tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        padding: 6px 12px;
+        font: 500 12px var(--fm);
+        letter-spacing: 0.14em;
+        color: #fff;
+        background: var(--violet);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg"></div>
+    <div class="grid"></div>
+    <div class="glow"></div>
+    <svg class="halo" viewBox="0 0 760 760" fill="none">
+      <circle cx="380" cy="380" r="372" stroke="#7755bf" stroke-opacity=".22" />
+      <circle
+        cx="380"
+        cy="380"
+        r="330"
+        stroke="#48acc5"
+        stroke-opacity=".55"
+        stroke-width="26"
+        stroke-dasharray="2 9"
+      />
+      <circle cx="380" cy="380" r="292" stroke="#7755bf" stroke-opacity=".28" stroke-dasharray="4 8" />
+      <circle cx="380" cy="380" r="250" stroke="#48acc5" stroke-opacity=".25" />
+    </svg>
+    <img class="char" src="../public/char-awake-cutout.webp" alt="" />
+    <div class="title">
+      <div class="kicker"><img src="../public/nanomuse-mark.svg" alt="" />KOMARI 探针主题</div>
+      <h1>纳米缪斯</h1>
+      <div class="latin"><b>Nano</b>Muse</div>
+      <div class="line">静默观测，信号常在。</div>
+    </div>
+    <div class="shots">
+      <div class="shot"><span class="tag">值班室</span><img id="shotDuty" alt="" /></div>
+      <div class="shot"><img id="shotCard" alt="" /></div>
+    </div>
+  </body>
+</html>

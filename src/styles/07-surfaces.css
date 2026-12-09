@@ -7,6 +7,12 @@
   --node-mid: #eff3ff;
   --node-b: #ebf9ff;
   --surface-gradient: linear-gradient(115deg, var(--node-a), var(--node-mid) 50%, var(--node-b));
+  /* the node cards' two-tone edge, shared with the home head cards (2.1.2-beta.13) */
+  --card-edge: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--blue) 24%, var(--line)),
+    color-mix(in srgb, var(--cyan) 18%, var(--line))
+  );
 }
 [data-theme='dark'] {
   --front-a: #28213f;
@@ -22,12 +28,12 @@ body {
     radial-gradient(ellipse at 92% 18%, color-mix(in srgb, var(--cyan) 3%, transparent), transparent 48%),
     var(--bg);
 }
-/* One continuous surface beneath the intro, console, portrait and readouts. */
+/* 2.1.2-beta.13: no slab beneath the home head any more; its readouts, ranking, watch list and
+   portrait are cards of their own (21-hero.css), like the node cards below. */
 .observatory {
-  background: linear-gradient(110deg, var(--front-a), var(--front-b) 50%, var(--front-c));
-  border: 1px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+  background: none;
+  border: 0;
   border-radius: 0;
-  overflow: hidden;
 }
 .observatory .hero {
   background: transparent;
@@ -64,63 +70,11 @@ body {
   margin-top: auto;
   padding-top: 26px;
 }
-.hero-console {
-  background: transparent;
-  gap: 20px;
-  padding-top: 20px;
-  padding-bottom: 20px;
-  border-left-color: color-mix(in srgb, var(--line) 65%, transparent);
-  border-right-color: color-mix(in srgb, var(--line) 65%, transparent);
-}
-.console-heading {
-  margin-bottom: 14px;
-}
-.fleet-row + .fleet-row {
-  margin-top: 11px;
-}
-.fleet-row .thin {
-  height: 3px;
-  margin: 6px 0 4px;
-}
-.fleet-row-top b {
-  font-size: clamp(18px, 1.1vw, 27px);
-}
-.fleet-row > small {
-  font-size: clamp(10px, 0.53vw, 12px);
-  line-height: 1.4;
-}
-#fleetCpuBar {
-  background: var(--blue);
-}
-#fleetRamBar {
-  background: var(--cyan);
-}
-#fleetDiskBar {
-  background: #8c9fc6;
-}
-.watch-row {
-  padding: 8px 0;
-  line-height: 1.4;
-}
-.watch-name {
-  font-size: clamp(12px, 0.65vw, 15px);
-}
-.watch-reason {
-  font-size: clamp(10px, 0.52vw, 12px);
-}
-.watch-all {
-  padding-top: 12px;
-}
 .nc {
   border: 1px solid transparent;
   background:
     var(--surface-gradient) padding-box,
-    linear-gradient(
-        120deg,
-        color-mix(in srgb, var(--blue) 24%, var(--line)),
-        color-mix(in srgb, var(--cyan) 18%, var(--line))
-      )
-      border-box;
+    var(--card-edge) border-box;
 }
 .nc:hover {
   border-color: color-mix(in srgb, var(--blue) 65%, var(--line));
@@ -151,10 +105,6 @@ body {
   .hero h1 {
     font-size: 56px;
   }
-  .hero-console {
-    padding-top: 22px;
-    padding-bottom: 22px;
-  }
   .hero {
     min-height: 460px;
   }
@@ -163,9 +113,6 @@ body {
   .hero-copy .telemetry {
     margin-top: 20px;
     padding-top: 0;
-  }
-  .hero-console {
-    padding: 24px 28px;
   }
   .hero-copy {
     justify-content: center;
@@ -178,24 +125,6 @@ body {
   .hero-copy .telemetry {
     padding-top: 0;
     margin-top: 26px;
-  }
-  .hero-console {
-    padding: 24px 22px;
-  }
-  .fleet-row-top b {
-    font-size: 22px;
-  }
-  .fleet-row > small {
-    font-size: 11px;
-  }
-  .watch-row {
-    padding: 10px 0;
-  }
-  .watch-name {
-    font-size: 13px;
-  }
-  .watch-reason {
-    font-size: 11px;
   }
 }
 
@@ -216,19 +145,6 @@ body {
     font-size: clamp(17px, 1.05vw, 24px);
     margin-top: 12px;
     line-height: 1.4;
-  }
-  .hero-quote {
-    font-size: clamp(12px, 0.64vw, 15px);
-    line-height: 1.75;
-    margin-top: 8px;
-  }
-  .hero-actions {
-    font-size: clamp(12px, 0.6vw, 14px);
-    margin-top: 24px;
-  }
-  .hero-actions button {
-    padding-top: 10px;
-    padding-bottom: 10px;
   }
   .hero-copy .telemetry {
     padding-top: 20px;

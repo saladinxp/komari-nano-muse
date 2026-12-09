@@ -11,7 +11,7 @@ import { castNodes, characterOf } from '../../cast/roster'
 import { packEcho } from '../../nodes/echo'
 import { customTasks, echoGroup, presetRows } from '../../nodes/echo-presets'
 import { nav } from '../../router'
-import { S, visible } from '../../state'
+import { S, homeSceneOn, visible } from '../../state'
 import type { MetricPoint } from '../../types/komari'
 import { $, esc, fMs, fS, fUp } from '../../utils/format'
 import { metrics } from '../../utils/metrics'
@@ -52,7 +52,7 @@ const VISIT_AFTER = 5 * 60_000
 /* ── loop ── */
 function frame(now: number): void {
   raf = 0
-  if (S.page !== 'detail' || document.hidden || !uuid) return
+  if (S.page !== 'detail' || document.hidden || !uuid || !homeSceneOn()) return
   scene.reduced = motionOff()
   if (now - lastDraw >= (scene.reduced ? 500 : 33)) {
     lastDraw = now
@@ -61,7 +61,8 @@ function frame(now: number): void {
   raf = requestAnimationFrame(frame)
 }
 const start = () => {
-  if (!raf && S.page === 'detail' && !document.hidden && uuid) raf = requestAnimationFrame(frame)
+  if (!raf && S.page === 'detail' && !document.hidden && uuid && homeSceneOn())
+    raf = requestAnimationFrame(frame)
 }
 
 /* ── probe lines for the network panel ── */
@@ -318,7 +319,8 @@ function tip(spot: Spot | null, x: number, y: number): void {
 
 /* ── entry points ── */
 function openHome(id: string): void {
-  if (!scene) return
+  /* Admin setting 「节点详情 · 家」 off: the scene stays hidden, so nothing loads or draws. */
+  if (!scene || !homeSceneOn()) return
   if (id !== uuid) {
     uuid = id
     lines = null
@@ -347,7 +349,7 @@ function openHome(id: string): void {
 /** Live tick while the detail page is shown. */
 function uHome(): void {
   const n = node()
-  if (!scene || !n) return
+  if (!scene || !n || !homeSceneOn()) return
   const m = metrics(n)
   if (S.online.has(n.uuid)) scene.pushNet(m.up, m.down)
   company()

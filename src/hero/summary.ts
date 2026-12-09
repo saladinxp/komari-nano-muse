@@ -1,18 +1,20 @@
-import { needsAttention, rOverview } from './console'
+import { rWatch } from './watch-strip'
 import { rOrbit } from './halo'
 import { S, visible } from '../state'
-import { $, fBp, fClock, fS } from '../utils/format'
+import { $, fB, fBp, fS } from '../utils/format'
 import { metrics } from '../utils/metrics'
 
-/* ── summary (hero chips + strip) ── */
+/* ── summary: the readouts ──
+   2.1.2-beta.10: 平均负载 (a fleet-wide CPU mean) gave way to 需关注, drawn by rWatch.
+   2.1.2-beta.14: the sync line under the head is gone; the header's connection chip says when
+   data last arrived (api/live.ts). */
 function rSummary() {
   const vis = visible(),
     on = vis.filter(n => S.online.has(n.uuid))
   let tu = 0,
     td = 0,
     up = 0,
-    dn = 0,
-    cpu = 0
+    dn = 0
   vis.forEach(n => {
     const m = metrics(n)
     tu += m.tu
@@ -20,7 +22,6 @@ function rSummary() {
     if (S.online.has(n.uuid)) {
       up += m.up
       dn += m.down
-      cpu += m.cpu
     }
   })
   const off = vis.length - on.length,
@@ -28,12 +29,19 @@ function rSummary() {
   $('rOn').innerHTML = ready
     ? on.length + '<small>/ ' + vis.length + '</small>'
     : '--<small>/ ' + vis.length + '</small>'
-  const history = S.fleetAvg != null
-  $('rCpu').innerHTML =
-    (history ? S.fleetAvg.toFixed(1) : ready && on.length ? (cpu / on.length).toFixed(1) : '--') +
-    '<small>%</small>'
-  $('cpuLabel').textContent = history && S.fleetSource === 'sample' ? '抽样均载' : '平均负载'
-  $('cpuPeriod').textContent = history ? 'CPU · 24H' : 'CPU · LIVE'
+  /* one square per node under the count (cyan online, coral offline), at most 60 */
+  const dots = ready ? vis.map(n => (S.online.has(n.uuid) ? 1 : 0)) : [],
+    dotSig = dots.join('')
+  if (S._dotsSig !== dotSig) {
+    S._dotsSig = dotSig
+    const el = $('rOnDots')
+    el.innerHTML =
+      dots
+        .slice(0, 60)
+        .map(d => `<i class="${d ? 'on' : 'off'}"></i>`)
+        .join('') + (dots.length > 60 ? `<em>+${dots.length - 60}</em>` : '')
+    el.parentElement.title = ready ? '在线 ' + on.length + ' 台 · 离线 ' + off + ' 台' : ''
+  }
   $('rNet').innerHTML = ready
     ? '<span style="color:var(--blue)">↑</span>' +
       fS(up) +
@@ -41,22 +49,8 @@ function rSummary() {
       fS(dn)
     : '--'
   $('rTraffic').innerHTML = ready ? fBp(tu + td) : '--'
-  const k = $('kicker')
-  k.classList.toggle('off', ready && (!S.connected || off > 0))
-  $('kickerTxt').textContent = !ready
-    ? '等待实时连接'
-    : !S.connected
-      ? '连接中断 · 最后同步 ' + fClock(S.lastSync)
-      : '最近同步 ' +
-        fClock(S.lastSync) +
-        ' · ' +
-        vis.length +
-        ' 台节点' +
-        (!vis.length ? ' / 尚无节点' : off ? ' / ' + off + ' 台离线' : ' / 全部在线')
-  const count = ready ? vis.filter(needsAttention).length : 0
-  $('attentionBtn').hidden = !count
-  $('attentionBtn').innerHTML = count + ' 台需要关注 <span aria-hidden="true">↗</span>'
-  rOverview()
+  $('rTrafficSub').textContent = ready ? '↑ ' + fB(tu) + ' · ↓ ' + fB(td) : ''
+  rWatch()
   rOrbit()
 }
 
