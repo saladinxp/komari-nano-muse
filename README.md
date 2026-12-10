@@ -10,6 +10,44 @@
 
 ![首页（HUD 深海蓝，模拟数据）](preview-dashboard.jpg)
 
+## 截图
+
+以下截图来自离线预览（模拟数据）。
+
+**首页 · 浅色**（冰蓝）：大展示首屏和第一排探针卡片。
+
+![首页 · 浅色（冰蓝）](screenshots/home-light.jpg)
+
+**首页 · 深色**（深海蓝）
+
+![首页 · 深色（深海蓝）](screenshots/home-dark.jpg)
+
+**加载页「建立链路」**：打开网站时，纳米缪斯被扫描线从头到脚扫出来，身后的雷达光环上每台节点一个光点，左边是进度和三步握手，约 3.5 秒，点击或按键可跳过。
+
+![加载页「建立链路」](screenshots/boot.jpg)
+
+**六套配色**：冰蓝、玫瑰金、纯白，各有浅色和深色。后台定默认，访客点顶栏的配色按钮切换，会记住选择。
+
+![六套配色](screenshots/palettes.jpg)
+
+**表格**：流量、链路、账本表格的数值格带数据条，宽屏不再显得空。
+
+![流量 · 节点明细](screenshots/traffic.jpg)
+
+![链路 · 拨测矩阵](screenshots/stability.jpg)
+
+**估算海报**：在账本或节点详情里打开，可改估算日期、换算币种和出价，下载 1920×1080 的 PNG 或复制图片。
+
+![估算海报](screenshots/poster.jpg)
+
+**手机**：加载页、首屏和探针卡片都按手机重新排过。
+
+![手机](screenshots/mobile.jpg)
+
+**经典界面**：后台「界面风格」设为 classic，就是 2.1 的样子。
+
+![经典界面](screenshots/classic.jpg)
+
 ## 版本
 
 **2.2.0**（正式版，2026-12）：2.1.2 之后的新功能版本，界面整体换成 HUD 观测风格，后台可以切回 2.1.2 的经典界面。汇总 2.2.0 的三个测试版（beta.4～6；2.2.0-beta.1～3 这几个版本号在 2.0 开发期已经用过）。
@@ -167,7 +205,7 @@ src/
   styles/               按层叠顺序拆分的样式（00-tokens … 23-pages）
   preview*.ts           仅离线预览使用的入口
 public/                 角色图等静态资源，构建时复制到 dist/；public/scene-art/ 是值班室与居家办公美术
-qa/                     模拟数据 fixtures.js、test-echo.mjs、test-duty.mjs、test-live.mjs（实时后备与拨测纠偏）、scene-check.mjs（浏览器检查）、screenshot.mjs、cover.mjs 与 cover.html（主题封面和 README 首页截图）
+qa/                     模拟数据 fixtures.js、test-echo.mjs、test-duty.mjs、test-live.mjs（实时后备与拨测纠偏）、scene-check.mjs（浏览器检查）、screenshot.mjs、cover.mjs 与 cover.html（主题封面和 README 首页截图）、readme-shots.mjs 与 readme-montage.html（README「截图」一节，存到 screenshots/）
 scripts/package.mjs     打安装包
 scripts/scene-art.py    生成压缩后的场景美术（需要原始美术素材，不在本仓库；仓库里已有压缩好的 public/scene-art/）
 ```

@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- Contact sheets for the README gallery, filled by qa/readme-shots.mjs:
+     ?m=pal  the six HUD palettes, 3 × 2;  ?m=mob  three phone screens.
+     &dir=   where the raw screenshots are (a file:// URL ending in /). -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600&family=JetBrains+Mono:wght@400&display=block"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      body {
+        width: 1600px;
+        background: radial-gradient(120% 90% at 70% 0%, #0d1830 0%, #060a14 55%, #04070e 100%);
+        color: #cfe3ff;
+        font-family: 'Noto Sans SC', sans-serif;
+      }
+      small {
+        font:
+          400 12px 'JetBrains Mono',
+          monospace;
+        color: #7f9cc4;
+      }
+      .pal {
+        padding: 36px 40px 40px;
+        display: grid;
+        grid-template-columns: repeat(3, 496px);
+        gap: 22px 16px;
+      }
+      .pal img {
+        display: block;
+        width: 496px;
+        height: 310px;
+        border: 1px solid rgba(140, 190, 255, 0.22);
+      }
+      .pal figcaption {
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+      }
+      .pal small {
+        letter-spacing: 0.2em;
+      }
+      .pal i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-right: 9px;
+        vertical-align: 1px;
+      }
+      .mob {
+        padding: 44px 110px 40px;
+        display: flex;
+        gap: 60px;
+      }
+      .mob figure {
+        width: 420px;
+      }
+      .mob img {
+        display: block;
+        width: 420px;
+        height: 909px;
+        border-radius: 28px;
+        border: 2px solid rgba(140, 190, 255, 0.35);
+        box-shadow:
+          0 0 0 8px #0a1222,
+          0 0 0 9px rgba(140, 190, 255, 0.18),
+          0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+      .mob figcaption {
+        margin-top: 26px;
+        text-align: center;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+      }
+      .mob small {
+        display: block;
+        margin-top: 4px;
+        letter-spacing: 0.24em;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      const q = new URLSearchParams(location.search)
+      const dir = q.get('dir') || ''
+      if (q.get('m') === 'pal') {
+        const P = [
+          ['冰蓝', 'ICE · LIGHT', '#3d8bd6'],
+          ['玫瑰金', 'ROSE · LIGHT', '#c9707e'],
+          ['纯白', 'WHITE · LIGHT', '#5d6470'],
+          ['深海蓝', 'ICE · DARK', '#5aa8ff'],
+          ['酒红', 'ROSE · DARK', '#d8687f'],
+          ['石墨银', 'WHITE · DARK', '#aab4c2'],
+        ]
+        document.body.innerHTML =
+          '<div class="pal">' +
+          P.map(
+            ([name, tag, c], i) =>
+              `<figure><img src="${dir}pal-${i}.png" alt=""><figcaption><span><i style="background:${c}"></i>${name}</span><small>${tag}</small></figcaption></figure>`,
+          ).join('') +
+          '</div>'
+      } else {
+        const M = [
+          ['m-boot', '加载页「建立链路」', 'NM-LINK'],
+          ['m-home', '大展示首屏', 'HERO'],
+          ['m-cards', '探针卡片', 'PROBE'],
+        ]
+        document.body.innerHTML =
+          '<div class="mob">' +
+          M.map(
+            ([file, name, tag]) =>
+              `<figure><img src="${dir}${file}.png" alt=""><figcaption>${name}<small>${tag}</small></figcaption></figure>`,
+          ).join('') +
+          '</div>'
+      }
+    </script>
+  </body>
+</html>
