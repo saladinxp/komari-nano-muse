@@ -27,9 +27,74 @@
         document.documentElement.dataset.theme = d ? 'dark' : 'light'
         document.documentElement.dataset.mode = m
       })()
+      /* 2.2.0: the HUD look, its palette and the boot screen, by what the last visit cached of
+         the admin settings (nm-adm, written by ui/preferences.ts setSkin) */
+      ;(function () {
+        var r = document.documentElement,
+          sys = matchMedia('(prefers-color-scheme: dark)').matches,
+          a = {},
+          ls = function (k) {
+            try {
+              return localStorage.getItem('nm-' + k)
+            } catch (e) {
+              return null
+            }
+          }
+        try {
+          a = JSON.parse(ls('adm') || '{}') || {}
+        } catch (e) {}
+        if (ls('motion') === 'off') r.dataset.motion = 'off'
+        if (a.skin === 'classic') return
+        var L = ['ice', 'rose', 'white'],
+          i = parseInt(ls('pal'), 10)
+        if (!(i >= 0 && i < 6)) {
+          var m = ls('mode') || a.mode || 'auto'
+          i = Math.max(0, L.indexOf(a.pal)) + (m === 'dark' || (m === 'auto' && sys) ? 3 : 0)
+        }
+        r.dataset.skin = i < 3 ? 'hud-light' : 'hud'
+        r.dataset.aesthetic = L[i % 3]
+        r.dataset.theme = i < 3 ? 'light' : 'dark'
+        r.dataset.hx = a.hero === 'compact' ? 'compact' : 'big'
+        var seen = false
+        try {
+          seen = !!sessionStorage.getItem('nm-booted')
+        } catch (e) {}
+        if (
+          a.boot !== 'off' &&
+          (a.boot === 'always' || !seen) &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+          r.dataset.boot = 'on'
+      })()
     </script>
   </head>
   <body>
+    <!-- 2.2.0 加载页「建立链路」(ui/link.ts);index.html 的预载脚本决定显示与否 -->
+    <div class="nm-link" id="nmLink" aria-hidden="true">
+      <b class="nl-wm">NANO MUSE</b>
+      <div class="nl-stage">
+        <div class="nl-radar"><i class="nl-orbit"></i><i class="nl-ticks"></i><i class="nl-sweep"></i></div>
+        <div class="nl-char"></div>
+        <i class="nl-shade"></i>
+      </div>
+      <i class="nl-cn nl-cn-tl"></i><i class="nl-cn nl-cn-tr"></i><i class="nl-cn nl-cn-bl"></i
+      ><i class="nl-cn nl-cn-br"></i>
+      <div class="nl-top"><span>NM-LINK // NODE OBSERVATORY</span><span class="nl-count">— NODES</span></div>
+      <div class="nl-panel">
+        <div class="nl-head">
+          <b class="nl-pct">00</b>
+          <p><strong>ESTABLISHING LINK</strong><span>建立链路 · 全息同步</span></p>
+        </div>
+        <ol class="nl-steps">
+          <li data-k="cfg">读取配置<em>CONFIG</em></li>
+          <li data-k="nodes">拉取节点<em>NODES</em></li>
+          <li data-k="live">实时通道<em>LIVE</em></li>
+        </ol>
+        <ul class="nl-log"></ul>
+        <div class="nl-bar"><i></i></div>
+      </div>
+      <div class="nl-foot">CLICK TO SKIP ▸</div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

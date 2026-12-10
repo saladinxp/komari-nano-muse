@@ -1,5 +1,6 @@
 import { rWatch } from './watch-strip'
 import { rOrbit } from './halo'
+import { rStage } from './stage'
 import { S, visible } from '../state'
 import { $, fB, fBp, fS } from '../utils/format'
 import { metrics } from '../utils/metrics'
@@ -50,8 +51,10 @@ function rSummary() {
     : '--'
   $('rTraffic').innerHTML = ready ? fBp(tu + td) : '--'
   $('rTrafficSub').textContent = ready ? '↑ ' + fB(tu) + ' · ↓ ' + fB(td) : ''
+  S._sum = { ready, on: on.length, all: vis.length, up, dn, tu, td }
   rWatch()
   rOrbit()
+  rStage()
 }
 
 export { rSummary }

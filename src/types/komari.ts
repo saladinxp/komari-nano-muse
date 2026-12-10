@@ -151,6 +151,14 @@ export interface ThemeSettings {
   hero_subtitle?: string
   brand_sub?: string
   default_mode?: 'auto' | 'light' | 'dark' | string
+  /** 2.2.0: hud (default) or classic, the 2.1 look */
+  ui_skin?: 'hud' | 'classic' | string
+  /** 2.2.0: the HUD look; light or dark follows default_mode */
+  hud_palette?: 'ice' | 'rose' | 'white' | string
+  /** 2.2.0: big (the full-screen character stage, default) or compact (the 2.1 head) */
+  hero_style?: 'big' | 'compact' | string
+  /** 2.2.0: the link screen while the first data loads */
+  boot_screen?: 'session' | 'always' | 'off' | string
   visual_effects?: 'on' | 'off' | string
   background_motion?: 'on' | 'off' | string
   show_char?: 'on' | 'off' | string

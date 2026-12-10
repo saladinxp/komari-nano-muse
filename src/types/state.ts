@@ -63,6 +63,10 @@ export interface AppState {
   _detTok?: number
   _watchSignature?: string
   _dotsSig?: string
+  /** 2.2.0: the home readouts as rSummary computed them, for the HUD stage */
+  _sum?: { ready: boolean; on: number; all: number; up: number; dn: number; tu: number; td: number }
+  /** 2.2.0: the 待关注 list as rWatch sorted it */
+  _watch?: { uuid: string; name: string; kind: string; tag: string }[]
   _rt?: ReturnType<typeof setTimeout> | null
   _poll?: ReturnType<typeof setInterval>
 }

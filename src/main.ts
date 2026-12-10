@@ -21,10 +21,13 @@ import { bindRouter, route } from './router'
 import { S } from './state'
 import { phArt } from './ui/ambient'
 import { bindPreferences, setMode } from './ui/preferences'
+import { bindHudBars } from './ui/hud-bars'
+import { bindLink, linkNodes } from './ui/link'
 
 /* ── boot ── */
 ;(async function init() {
   mountViews()
+  bindLink()
   bindPreferences()
   bindRouter()
   bindEcho()
@@ -38,6 +41,7 @@ import { bindPreferences, setMode } from './ui/preferences'
   bindMap()
   bindStability()
   bindTraffic()
+  bindHudBars()
   setMode(document.documentElement.dataset.mode || 'auto', false)
   orbitInit()
   phArt()
@@ -45,6 +49,7 @@ import { bindPreferences, setMode } from './ui/preferences'
   await Promise.all([loadPublic(), loadNodes(), loadMe()])
   S._loaded = true
   applySettings()
+  linkNodes()
   route()
   rSummary()
   connect()

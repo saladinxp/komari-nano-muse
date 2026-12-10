@@ -85,6 +85,7 @@ function rWatch() {
     })
     if (moved) fitWatch()
   }
+  S._watch = items.map(x => ({ uuid: x.n.uuid, name: x.n.name, kind: x.kind, tag: x.tag }))
   const all = $('watchAll')
   all.hidden = !items.length
   all.textContent = '查看全部 ' + items.length + ' 台 ↗'

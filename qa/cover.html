@@ -3,11 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <title>NanoMuse cover</title>
-    <!-- The theme cover, 1600×900 (Komari's theme dialog crops the cover to about 16:9). qa/cover.mjs
-         opens this page, puts two screenshots of the real UI into #shotDuty and #shotCard, and saves it
-         as preview.jpg. The colours and fonts are the light theme's. -->
+    <!-- The theme cover, 1600×900 (Komari's theme dialog crops the cover to about 16:9). 2.2: the HUD
+         look, like the 「建立链路」 boot screen: the character on the right with a radar halo behind her,
+         title and two pieces of the real UI on the left. qa/cover.mjs opens this page, puts two
+         screenshots of the HUD preview into #shotDuty and #shotCard, and saves it as preview.jpg.
+         ?light gives the light (冰蓝) version; the default is the dark one (深海蓝). The top right is
+         left quiet: Komari puts its 「当前使用」 badge there. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Sora:wght@300&family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -16,21 +19,46 @@
         font-weight: 600;
         src: url('../public/nanomuse-title.woff') format('woff');
       }
+      @font-face {
+        font-family: 'Orbitron';
+        font-weight: 400 900;
+        src: url('../src/fonts/orbitron-latin-wght.woff2') format('woff2');
+      }
       * {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
       }
+      /* 深海蓝 (the HUD dark ice palette) */
       :root {
-        --ink: #312947;
-        --ink2: #4c5d70;
-        --violet: #7755bf;
-        --ice: #48acc5;
-        --cyan: #1a919d;
-        --fd: 'Sora', 'Noto Sans SC', sans-serif;
+        --hl: #7eb8e0;
+        --hl-rgb: 126, 184, 224;
+        --fg-0: #f2f8fc;
+        --fg-1: #c4dcee;
+        --good: #4d9d75;
+        --base: linear-gradient(160deg, #0a1124, #050813 55%, #030610);
+        --ground: 5, 8, 19;
+        --glow: rgba(126, 184, 224, 0.2);
+        --title: linear-gradient(180deg, #ffffff 30%, #a9d2ee);
+        --title-glow: drop-shadow(0 0 28px rgba(126, 184, 224, 0.45));
+        --shot-bg: #050813;
         --fm: 'JetBrains Mono', 'Noto Sans SC', monospace;
-        --fc: 'Noto Sans SC', 'Sora', sans-serif;
+        --fc: 'Noto Sans SC', sans-serif;
+        --fo: 'Orbitron', 'JetBrains Mono', sans-serif;
         --ft: 'NanoMuse Title', 'Noto Serif SC', serif;
+      }
+      /* 冰蓝 (light) */
+      :root.light {
+        --hl: #3b85bb;
+        --hl-rgb: 59, 133, 187;
+        --fg-0: #1a2a36;
+        --fg-1: #2a4a5e;
+        --base: linear-gradient(160deg, #ffffff, #eef4f9 55%, #e3ecf4);
+        --ground: 238, 244, 249;
+        --glow: rgba(59, 133, 187, 0.26);
+        --title: linear-gradient(180deg, #1a2a36 35%, #3b85bb);
+        --title-glow: drop-shadow(0 6px 18px rgba(59, 133, 187, 0.2));
+        --shot-bg: #fff;
       }
       html,
       body {
@@ -41,150 +69,281 @@
       body {
         position: relative;
         font-family: var(--fc);
-        background: #f5f4fd;
+        background: var(--base);
       }
-      .bg,
-      .grid,
-      .glow {
+      .layer {
         position: absolute;
         inset: 0;
       }
-      .bg {
-        background:
-          radial-gradient(900px 620px at 8% 0%, rgba(138, 122, 240, 0.2), transparent 62%),
-          radial-gradient(900px 700px at 100% 100%, rgba(72, 172, 197, 0.22), transparent 60%),
-          linear-gradient(118deg, #f7f4ff 0%, #f3f6fd 46%, #e9f6fa 100%);
+      .glow {
+        background: radial-gradient(560px 560px at 1185px 390px, var(--glow), transparent 70%);
       }
       .grid {
         background-image:
-          linear-gradient(rgba(70, 80, 140, 0.045) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(70, 80, 140, 0.045) 1px, transparent 1px);
-        background-size: 50px 50px;
-        mask-image: linear-gradient(180deg, #000, transparent 85%);
+          linear-gradient(rgba(var(--hl-rgb), 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(var(--hl-rgb), 0.06) 1px, transparent 1px);
+        background-size: 48px 48px;
+        -webkit-mask-image: radial-gradient(1100px 700px at 40% 40%, #000, transparent 80%);
+        mask-image: radial-gradient(1100px 700px at 40% 40%, #000, transparent 80%);
       }
-      /* a white glow behind the character, so she stands clear of the grid */
-      .glow {
-        background: radial-gradient(
-          620px 620px at 76% 48%,
-          rgba(255, 255, 255, 0.95),
-          rgba(255, 255, 255, 0) 70%
-        );
+      .scan {
+        background: repeating-linear-gradient(0deg, rgba(var(--hl-rgb), 0.025) 0 1px, transparent 1px 3px);
       }
-      .halo {
+      /* the radar halo: rings, crosshair, ticks, a dashed orbit with a lit arc, the sweep, node blips */
+      .radar {
         position: absolute;
-        left: 836px;
-        top: 34px;
-        width: 760px;
-        height: 760px;
+        left: 735px;
+        top: -60px;
+        width: 900px;
+        height: 900px;
+      }
+      .sweep {
+        position: absolute;
+        left: 855px;
+        top: 60px;
+        width: 660px;
+        height: 660px;
+        border-radius: 50%;
+        background: conic-gradient(
+          from 0deg,
+          transparent 0deg,
+          rgba(var(--hl-rgb), 0.03) 270deg,
+          rgba(var(--hl-rgb), 0.3) 357deg,
+          var(--hl) 359deg,
+          transparent 360deg
+        );
+        transform: rotate(-62deg);
       }
       .char {
         position: absolute;
-        right: -150px;
-        top: 10px;
-        height: 1010px;
-        filter: drop-shadow(0 30px 40px rgba(60, 50, 120, 0.18));
+        left: 242px;
+        top: 34px;
+        height: 1000px;
+        -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 96%);
+        mask-image: linear-gradient(180deg, #000 78%, transparent 96%);
+      }
+      :root.light .char {
+        filter: drop-shadow(0 30px 40px rgba(26, 42, 54, 0.16));
+      }
+      /* the text side: the hair that reaches under the title fades into the ground */
+      .shade {
+        background: linear-gradient(
+          90deg,
+          rgb(var(--ground)) 0%,
+          rgba(var(--ground), 0.86) 40%,
+          rgba(var(--ground), 0) 60%
+        );
+      }
+      .cn {
+        position: absolute;
+        width: 42px;
+        height: 42px;
+        border: 0 solid var(--hl);
+      }
+      .tl {
+        left: 26px;
+        top: 26px;
+        border-width: 2px 0 0 2px;
+      }
+      .tr {
+        right: 26px;
+        top: 26px;
+        border-width: 2px 2px 0 0;
+      }
+      .bl {
+        left: 26px;
+        bottom: 26px;
+        border-width: 0 0 2px 2px;
+      }
+      .br {
+        right: 26px;
+        bottom: 26px;
+        border-width: 0 2px 2px 0;
+      }
+      .side {
+        position: absolute;
+        left: 40px;
+        top: 450px;
+        transform: rotate(-90deg);
+        transform-origin: 0 0;
+        font: 500 10px var(--fm);
+        letter-spacing: 0.4em;
+        color: rgba(var(--hl-rgb), 0.5);
+        white-space: nowrap;
       }
       .title {
         position: absolute;
         left: 92px;
         top: 78px;
-        width: 700px;
+        width: 760px;
       }
       .kicker {
         display: flex;
         align-items: center;
-        gap: 10px;
-        margin-bottom: 24px;
-        font: 500 12px var(--fm);
+        gap: 12px;
+        margin-bottom: 20px;
+        font: 500 13px var(--fm);
         letter-spacing: 0.22em;
-        color: var(--cyan);
+        color: var(--hl);
       }
-      .kicker img {
+      /* the N mark in the palette colour (the file's own violet / cyan gradient is the 2.1 look) */
+      .mark {
         width: 34px;
         height: 34px;
-        margin-right: 2px;
+        color: var(--hl);
+        filter: drop-shadow(0 0 8px rgba(var(--hl-rgb), 0.5));
+      }
+      .kicker i {
+        width: 28px;
+        height: 1px;
+        background: rgba(var(--hl-rgb), 0.5);
       }
       h1 {
-        font: 600 124px/1.05 var(--ft);
+        font: 600 128px/1.08 var(--ft);
         letter-spacing: 0.06em;
         white-space: nowrap;
-        color: var(--ink);
+        background: var(--title);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: var(--title-glow);
         transform: skewX(-7deg);
         transform-origin: left bottom;
       }
       .latin {
-        margin-top: 20px;
-        font: 300 44px/1 var(--fd);
-        letter-spacing: -0.01em;
-        color: var(--violet);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-top: 18px;
+        font: 800 30px/1 var(--fo);
+        letter-spacing: 0.42em;
+        color: var(--hl);
+        text-shadow: 0 0 18px rgba(var(--hl-rgb), 0.5);
       }
-      .latin b {
-        font-weight: 300;
-        color: var(--ink);
+      .latin i {
+        width: 60px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--hl), transparent);
       }
       .line {
-        margin-top: 30px;
-        font: 400 25px/1.5 var(--fc);
-        letter-spacing: 0.12em;
-        color: var(--ink2);
+        margin-top: 26px;
+        font: 400 24px/1.5 var(--fc);
+        letter-spacing: 0.14em;
+        color: var(--fg-1);
+      }
+      .feats {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+      }
+      .feats span {
+        padding: 7px 14px 8px;
+        font: 500 15px/1 var(--fc);
+        letter-spacing: 0.08em;
+        color: var(--fg-0);
+        border: 1px solid rgba(var(--hl-rgb), 0.28);
+        background:
+          linear-gradient(var(--hl), var(--hl)) 0 0 / 8px 1px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 0 0 / 1px 8px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 100% / 8px 1px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 100% / 1px 8px no-repeat,
+          rgba(var(--hl-rgb), 0.08);
+        background-origin: border-box;
       }
       /* the two screenshots share one height, so their bottoms line up whatever their proportions */
       .shots {
         position: absolute;
         left: 92px;
-        top: 512px;
+        bottom: 56px;
         display: flex;
         gap: 22px;
       }
       .shot {
         position: relative;
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid #d5dbec;
-        box-shadow:
-          0 30px 60px -30px rgba(49, 41, 110, 0.45),
-          0 10px 24px -16px rgba(49, 41, 110, 0.25);
+        padding: 6px;
+        border: 1px solid rgba(var(--hl-rgb), 0.3);
+        background:
+          linear-gradient(var(--hl), var(--hl)) 0 0 / 16px 2px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 0 0 / 2px 16px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 0 / 16px 2px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 0 / 2px 16px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 0 100% / 16px 2px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 0 100% / 2px 16px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 100% / 16px 2px no-repeat,
+          linear-gradient(var(--hl), var(--hl)) 100% 100% / 2px 16px no-repeat,
+          var(--shot-bg);
+        background-origin: border-box;
+        box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+      }
+      :root.light .shot {
+        box-shadow: 0 30px 60px -30px rgba(26, 42, 54, 0.35);
       }
       .shot img {
         display: block;
-        height: 355px;
+        height: 318px;
       }
       .tag {
         position: absolute;
-        left: 0;
-        top: 0;
+        left: 6px;
+        top: 6px;
         padding: 6px 12px;
         font: 500 12px var(--fm);
-        letter-spacing: 0.14em;
+        letter-spacing: 0.16em;
+        color: #050813;
+        background: var(--hl);
+      }
+      :root.light .tag {
         color: #fff;
-        background: var(--violet);
       }
     </style>
+    <script>
+      if (location.search.includes('light')) document.documentElement.classList.add('light')
+    </script>
   </head>
   <body>
-    <div class="bg"></div>
-    <div class="grid"></div>
-    <div class="glow"></div>
-    <svg class="halo" viewBox="0 0 760 760" fill="none">
-      <circle cx="380" cy="380" r="372" stroke="#7755bf" stroke-opacity=".22" />
-      <circle
-        cx="380"
-        cy="380"
-        r="330"
-        stroke="#48acc5"
-        stroke-opacity=".55"
-        stroke-width="26"
-        stroke-dasharray="2 9"
+    <div class="layer glow"></div>
+    <div class="layer grid"></div>
+    <div class="sweep"></div>
+    <svg class="radar" viewBox="0 0 900 900" fill="none" stroke="var(--hl)">
+      <circle cx="450" cy="450" r="330" stroke-opacity=".5" />
+      <circle cx="450" cy="450" r="220" stroke-opacity=".26" />
+      <circle cx="450" cy="450" r="110" stroke-opacity=".26" />
+      <path d="M450 120v660M120 450h660" stroke-opacity=".16" />
+      <circle cx="450" cy="450" r="354" stroke-opacity=".6" stroke-width="18" stroke-dasharray="1.5 23.2" />
+      <circle cx="450" cy="450" r="400" stroke-opacity=".3" stroke-dasharray="4 7" />
+      <path
+        d="M 250 103.6 A 400 400 0 0 1 843.9 380.5"
+        stroke-width="2.5"
+        style="filter: drop-shadow(0 0 6px var(--hl))"
       />
-      <circle cx="380" cy="380" r="292" stroke="#7755bf" stroke-opacity=".28" stroke-dasharray="4 8" />
-      <circle cx="380" cy="380" r="250" stroke="#48acc5" stroke-opacity=".25" />
+      <g fill="var(--good)" stroke="none" style="filter: drop-shadow(0 0 6px var(--good))">
+        <circle cx="236" cy="338" r="5" />
+        <circle cx="682" cy="262" r="5" />
+        <circle cx="300" cy="612" r="5" />
+        <circle cx="712" cy="560" r="5" />
+        <circle cx="560" cy="190" r="5" />
+      </g>
+      <circle cx="198" cy="520" r="5" fill="var(--hl)" stroke="none" />
     </svg>
     <img class="char" src="../public/char-awake-cutout.webp" alt="" />
+    <div class="layer shade"></div>
+    <div class="layer scan"></div>
+    <i class="cn tl"></i><i class="cn tr"></i><i class="cn bl"></i><i class="cn br"></i>
+    <div class="side">SYSTEM // NODE OBSERVATORY</div>
     <div class="title">
-      <div class="kicker"><img src="../public/nanomuse-mark.svg" alt="" />KOMARI 探针主题</div>
+      <div class="kicker">
+        <svg class="mark" viewBox="0 0 80 80" fill="currentColor" aria-hidden="true">
+          <path d="M15 61 29 19h9L24 61Z" />
+          <path d="m29 19 8 0 15 35-8 7Z" />
+          <path d="m44 61 14-42h8L52 61Z" />
+          <path d="M9 57c8 8 43-1 60-19" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <path d="m64 7 1.8 7.2L73 16l-7.2 1.8L64 25l-1.8-7.2L55 16l7.2-1.8Z" /></svg
+        >KOMARI 探针主题<i></i>NM-LINK // HUD
+      </div>
       <h1>纳米缪斯</h1>
-      <div class="latin"><b>Nano</b>Muse</div>
+      <div class="latin">NANO MUSE<i></i></div>
       <div class="line">静默观测，信号常在。</div>
+      <div class="feats"><span>大展示首屏</span><span>六套配色</span><span>建立链路加载页</span></div>
     </div>
     <div class="shots">
       <div class="shot"><span class="tag">值班室</span><img id="shotDuty" alt="" /></div>

@@ -168,6 +168,11 @@
         ['duty', 'duty_room'],
         /* 2.1.2-beta.7: ?char=off (no portrait) */
         ['char', 'show_char'],
+        /* 2.2.0: ?skin=classic, ?hero=compact, ?pal=rose|white, ?boot=off|always */
+        ['skin', 'ui_skin'],
+        ['hero', 'hero_style'],
+        ['pal', 'hud_palette'],
+        ['boot', 'boot_screen'],
       ]
         .map(([q, k]) => [k, new URLSearchParams(location.search).get(q)])
         .filter(([, v]) => v),

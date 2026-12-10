@@ -16,6 +16,7 @@ import { parseTags } from '../utils/tags'
 import type { KomariNode } from '../types/komari'
 import { cycleOf, currencyOf, money, monthlyOf, priceKind, priceMoney, withCurrency } from './ledger/model'
 import { estimate, signed, type Estimate, type PosterInput } from './ledger/estimate'
+import { drawHudPoster } from './poster-hud'
 
 const W = 1920,
   H = 1080
@@ -199,6 +200,8 @@ export function drawPoster(
   est: Estimate,
   art: HTMLImageElement | null,
 ) {
+  /* 2.2.0: the HUD look gets its own poster (pages/poster-hud.ts) */
+  if (document.documentElement.dataset.skin?.startsWith('hud')) return drawHudPoster(cv, n, input, est, art)
   const ctx = cv.getContext('2d')
   if (!ctx) return
   const p = palette(),

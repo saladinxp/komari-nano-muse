@@ -1,11 +1,12 @@
 // Theme cover and the README home screenshot, both from the offline preview (mock data).
 //   preview.jpg            the cover: the card in Komari's theme manager and the first image in the README.
-//                          A 1600×900 poster laid out in qa/cover.html (title, character, and two pieces of
-//                          the real UI: the duty room and one node card).
+//                          A 1600×900 poster laid out in qa/cover.html (title, character with the radar
+//                          halo, and two pieces of the real UI: the duty room and one node card).
 //   preview-dashboard.jpg  the home page as it is, 1600×1000, for the README.
+// 2.2: both in the HUD look, 深海蓝 by default; LOOK=light gives 冰蓝 (cover.html?light, palette 0).
 // Run `npm run build` first; re-run when the home page, a node card or the duty room changes look.
 // Needs the network for the theme's web fonts (Google Fonts); it says so when they did not load.
-// Usage: node qa/cover.mjs [cover=preview.jpg] [home=preview-dashboard.jpg]
+// Usage: [LOOK=light] node qa/cover.mjs [cover=preview.jpg] [home=preview-dashboard.jpg]
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -13,7 +14,8 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 const [cover = 'preview.jpg', home = 'preview-dashboard.jpg'] = process.argv.slice(2)
 const preview = 'file://' + resolve('preview/NanoMuse-preview.html')
 const CARD = 'Tokyo 01' // the node card on the cover: a healthy one, the alert colours fight the poster
-const FONTS = ['NanoMuse Title', 'Sora', 'JetBrains Mono', 'Noto Sans SC']
+const FONTS = ['NanoMuse Title', 'Orbitron', 'JetBrains Mono', 'Noto Sans SC']
+const LIGHT = process.env.LOOK === 'light'
 
 // The scenes follow the visitor's clock: pick the time zone where it is 10 in the morning right now.
 const behind = (new Date().getUTCHours() - 10 + 24) % 24
@@ -24,15 +26,26 @@ const errors = []
 async function open(url, viewport, deviceScaleFactor = 1) {
   const page = await browser.newPage({ viewport, deviceScaleFactor, colorScheme: 'light', timezoneId })
   page.on('pageerror', e => errors.push(e.message))
+  /* the HUD palette (3 深海蓝 / 0 冰蓝) and no boot screen */
+  await page.addInitScript(
+    pal => {
+      localStorage.setItem('nm-pal', pal)
+      sessionStorage.setItem('nm-booted', '1')
+    },
+    LIGHT ? '0' : '3',
+  )
   await page.goto(url)
   return page
 }
 const settle = page => page.evaluate(() => document.fonts.ready)
+/* the sticky header would sit over the top of an element shot */
+const noHeader = page => page.addStyleTag({ content: 'header.top{visibility:hidden!important}' })
 
 // 1. the pieces of the real UI, at 2× so they stay sharp when the poster scales them down
 const ui = await open(preview + '#/duty', { width: 1440, height: 900 }, 2)
 await ui.waitForTimeout(6000) // the room's art loads on demand, then the crew sit down
 await settle(ui)
+await noHeader(ui)
 const duty = await ui.locator('#dutyCanvas').screenshot()
 await ui.goto(preview + '#/')
 await ui.waitForTimeout(4000)
@@ -44,7 +57,10 @@ const card = await ((await named.count()) ? named : cards).first().screenshot()
 await ui.close()
 
 // 2. the poster
-const poster = await open('file://' + resolve('qa/cover.html'), { width: 1600, height: 900 })
+const poster = await open('file://' + resolve('qa/cover.html') + (LIGHT ? '?light' : ''), {
+  width: 1600,
+  height: 900,
+})
 await poster.evaluate(
   async shots => {
     for (const [id, src] of Object.entries(shots)) document.getElementById(id).src = src

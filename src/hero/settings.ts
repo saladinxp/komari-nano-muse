@@ -1,5 +1,7 @@
 import { ASSETS, S, VERSION, dutyOn, homeSceneOn, viewOf, viewSwitchOn, visible } from '../state'
-import { setMode, setMotion } from '../ui/preferences'
+import { setMode, setMotion, setSkin } from '../ui/preferences'
+import { mountStage } from './stage'
+import { linkSetting } from '../ui/link'
 import { $, esc, isCJK, store } from '../utils/format'
 import { brandAvatar, brandEmblem, needsSystemTitle } from '../ui/brand'
 
@@ -17,6 +19,9 @@ function versionTag(tag: unknown): string {
 
 function applySettings() {
   const ts = S.ts
+  /* 2.2.0: HUD unless the admin keeps the 2.1 look */
+  setSkin(ts.ui_skin !== 'classic')
+  linkSetting(ts)
   const title = (ts.hero_title || '').trim() || S.site
   $('brandName').textContent = S.site
   $('brandName').classList.toggle('system-title', needsSystemTitle(S.site))
@@ -55,6 +60,7 @@ function applySettings() {
   /* 2.1.2-beta.1: 「家」 off → compact detail page, no scene art, no canvas loop. */
   document.documentElement.dataset.homeScene = homeSceneOn() ? 'on' : 'off'
   uChar(true)
+  mountStage()
 }
 /* character: awake art when every visible node is online */
 function uChar(force = false) {
